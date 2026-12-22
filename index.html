@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0c16"><title>BOBO · 宇宙神谕</title><link rel="stylesheet" href="style.css"></head>
 <body>
+<canvas id="starfield" aria-hidden="true"></canvas>
 <header><a class="brand" href="./"><span class="sigil">✦</span><span>BOBO <small>CELESTIAL ORACLE</small></span></a><nav><button id="libraryBtn" class="quiet">塔罗图鉴</button><button id="soundBtn" class="quiet" aria-pressed="false">音效：关</button></nav></header>
 <main>
 <section id="setup" class="layout">
@@ -26,5 +27,6 @@
 <dialog id="catalog"><div class="modal-head"><div><p class="overline">78 CARDS</p><h2>塔罗图鉴</h2></div><button class="quiet close">关闭 ×</button></div><div class="filters"><input id="search" placeholder="搜索牌名或关键词"><select id="filter"><option value="all">全部</option><option value="major">大阿卡纳</option><option value="Wands">权杖</option><option value="Cups">圣杯</option><option value="Swords">宝剑</option><option value="Pents">星币</option></select></div><div id="catalogGrid"></div></dialog>
 <dialog id="detail"><div class="modal-head"><h2 id="detailName"></h2><button class="quiet close">关闭 ×</button></div><div id="detailBody"></div></dialog>
 <dialog id="credits"><div class="modal-head"><h2>来源与隐私</h2><button class="quiet close">关闭 ×</button></div><p>经典 Rider–Waite–Smith 牌组（1909），Pamela Colman Smith 绘制。图像来自 Wikimedia Commons 的公版扫描，经 mixvlad/TarotCards 提供的 1086×1862 版本转换为 WebP。<a href="assets/asset-manifest.json">逐张来源与授权记录</a>。</p><p>摄像头由你主动授权；手部关键点识别在浏览器内运行，不上传视频、不录制。关闭手势即停止摄像头。问题与记录不会发送到服务器；保存按钮仅下载本地 JSON。</p><p>本版使用本地传统牌义及规则化情境提示，不冒充实时 AI 解读。</p></dialog>
+<script src="starfield.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>
