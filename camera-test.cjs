@@ -46,6 +46,7 @@ const done = (page, i) => page.waitForFunction(i => window.cameraTest.tracks[i]?
     {
       const {ctx,page,errors} = await setup();
       await page.locator('#begin').click();
+      await page.locator('#skipRitual').click();
       await page.locator('#gestureBtn').click();
       await page.waitForFunction(() => window.cameraTest.tracks.length===1);
       assert.equal(await inspect(page,0),'live');
@@ -53,10 +54,10 @@ const done = (page, i) => page.waitForFunction(i => window.cameraTest.tracks[i]?
         window.cameraTest.model.push(Promise.resolve(true));
         window.releaseModel(false);
       });
-      await page.waitForFunction(() => document.querySelector('#sceneHint').textContent.includes('摄像头或模型不可用'));
+      await page.waitForFunction(() => document.querySelector('#sceneHint').textContent.includes('相機或模型不可用'));
       await done(page,0);
       await page.locator('#gestureBtn').click();
-      await page.waitForFunction(() => document.querySelector('#gestureBtn').textContent==='关闭手势');
+      await page.waitForFunction(() => document.querySelector('#gestureBtn').textContent==='關閉手勢');
       assert.equal(await inspect(page,1),'live');
       await page.locator('#gestureBtn').click();
       await done(page,1);
@@ -68,6 +69,7 @@ const done = (page, i) => page.waitForFunction(i => window.cameraTest.tracks[i]?
       const {ctx,page,errors} = await setup();
       await page.evaluate(() => {window.cameraTest.holdCamera=true;});
       await page.locator('#begin').click();
+      await page.locator('#skipRitual').click();
       await page.locator('#gestureBtn').click();
       await page.waitForFunction(() => Boolean(window.cameraTest.releaseCamera));
       if (cancel==='hidden') await page.evaluate(() => {
@@ -92,6 +94,7 @@ const done = (page, i) => page.waitForFunction(i => window.cameraTest.tracks[i]?
       const {ctx,page,errors} = await setup();
       await page.evaluate(() => {window.cameraTest.holdPlay=true;window.releaseModel(true);});
       await page.locator('#begin').click();
+      await page.locator('#skipRitual').click();
       await page.locator('#gestureBtn').click();
       await page.waitForFunction(() => Boolean(window.cameraTest.releasePlay));
       await page.locator('#backBtn').click();
@@ -108,20 +111,21 @@ const done = (page, i) => page.waitForFunction(i => window.cameraTest.tracks[i]?
     for (const ready of [false,true]) {
       const {ctx,page,errors} = await setup({stub:false,disableIdle:!ready});
       if (!ready) await page.evaluate(() => {
-        const begin = document.querySelector('#begin').onclick;
-        document.querySelector('#begin').onclick = () => {
+        const begin = document.querySelector('#skipRitual').onclick;
+        document.querySelector('#skipRitual').onclick = () => {
           performance.mark('camera-cold-start');
           begin();
           document.querySelector('#gestureBtn').click();
         };
       });
       await page.locator('#begin').click();
+      await page.locator('#skipRitual').click();
       if (ready) {
-        await page.waitForFunction(() => document.querySelector('#gestureBtn').textContent.includes('已就绪'),{}, {timeout:45000});
+        await page.waitForFunction(() => document.querySelector('#gestureBtn').textContent.includes('已就緒'),{}, {timeout:45000});
         await page.locator('#gestureBtn').evaluate(button => button.addEventListener('click',()=>performance.mark('camera-warm-start'),{once:true,capture:true}));
         await page.locator('#gestureBtn').click();
       }
-      await page.waitForFunction(() => document.querySelector('#gestureBtn').textContent==='关闭手势',{}, {timeout:45000});
+      await page.waitForFunction(() => document.querySelector('#gestureBtn').textContent==='關閉手勢',{}, {timeout:45000});
       const elapsed = await page.evaluate(ready=>Math.round(performance.now()-performance.getEntriesByName(ready?'camera-warm-start':'camera-cold-start')[0].startTime),ready);
       assert.equal(await inspect(page,0),'live');
       await page.locator('#gestureBtn').click();

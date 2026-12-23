@@ -15,3 +15,43 @@ header{background:rgba(7,9,20,.76);backdrop-filter:blur(12px)}
 .gesture-loading:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:gesture-loading 1.25s linear infinite}
 @keyframes gesture-loading{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){.gesture-loading:after{animation:none;opacity:.6}}
+
+/* Celestial Ritual — indigo, violet and antique gold. */
+:root{--gold:#e5ca94;--ivory:#f5efe6;--muted:#b8b4c6;--line:#51445b;--serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif}
+body{font-size:16px;background:#060711;isolation:isolate}
+#starfield{z-index:-2;background:linear-gradient(140deg,#060711,#101124 64%,#070711)}
+body:before{background:radial-gradient(ellipse at 72% 38%,#7564a41a,transparent 55%),linear-gradient(115deg,#050610bf 0%,transparent 65%)}
+header{background:#090a16b8;border-color:#dbc38b29}
+.brand{letter-spacing:5px}.brand small{letter-spacing:3px;color:#d6bd88}.sigil{filter:drop-shadow(0 0 12px #ebc77ac0)}
+.quiet{border-color:#bba47c3b;background:#151526a8;backdrop-filter:blur(10px);font-size:.84rem}
+main{padding-top:clamp(28px,5vw,74px)}
+.layout{gap:clamp(30px,5vw,82px)}
+.intro{position:relative;z-index:1}.overline{font-size:.74rem;letter-spacing:.2em;color:#e8c992}
+h1{font-size:clamp(46px,5.6vw,86px);text-shadow:0 0 36px #b6a5e03b;letter-spacing:.12em}
+h1 span{letter-spacing:.12em;color:#e4c894}
+.subtitle{color:#cbc5d4}
+textarea,input,select{background:#111023c7;border-color:#c9ac762e;box-shadow:inset 0 2px 18px #03040c55}
+.spread-option{padding:14px 12px;min-height:75px;background:linear-gradient(135deg,#1e1b35d9,#111323bd);border-color:#bca36e38;border-radius:4px;position:relative;overflow:hidden}
+.spread-option:before{content:"";position:absolute;inset:3px;border:1px solid #bba67e0d;pointer-events:none}
+.spread-option:hover,.spread-option[aria-pressed=true]{border-color:#dfc28b;background:linear-gradient(115deg,#4a3545b5,#1b1a35ec);box-shadow:0 0 18px #d9b87520}
+.spread-option small{font-size:.72rem;color:#c0baca}
+.primary{background:linear-gradient(110deg,#e7d2a5 0%,#b28b55 55%,#e1c38a 100%);border:1px solid #ffe8ba88;border-radius:4px;box-shadow:0 0 28px #d2aa6f25, inset 0 0 0 3px #34221820;color:#17101b}
+.hero-orbit{background:radial-gradient(circle,#c4a2f02e 0%,#604c9460 22%,#29234740 50%,transparent 76%);filter:drop-shadow(0 0 30px #6b5ca530)}
+.orbit-line{border-color:#ddc1915c;box-shadow:0 0 18px #957bc21c}.o2{inset:2%;border-style:dashed;animation:rotateOrbit 85s linear infinite}.o3{inset:18%;border-color:#d1b57e4d}
+.hero-orbit:before,.hero-orbit:after{content:"";position:absolute;inset:7%;border:1px solid #e2c7932e;border-radius:50%;transform:rotate(-28deg) scaleY(.62)}
+.hero-orbit:after{transform:rotate(28deg) scaleY(.62)}
+.celestial-cross{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;color:#f7dca3;font-size:34px;text-shadow:0 0 24px #e9c58f}
+.hero-card{filter:saturate(.94);border:2px solid #e4c893;box-shadow:0 20px 50px #000b,0 0 20px #bd9f6c30}.hero-card.center{box-shadow:0 18px 50px #000d,0 0 47px #cbb0ec48;animation:floatCard 5s ease-in-out infinite}
+.hero-caption{font-size:.77rem;letter-spacing:.18em}.hero-caption span{font-size:.72rem}
+.table-shell{background:radial-gradient(ellipse at 50% 45%,#2f285160,#090b1c45);border-color:#c8ab7470;box-shadow:0 0 40px #7461a32c,0 12px 40px #0007}
+.slot-labels{background:#10112488}.result-card,dialog,.synthesis{background:linear-gradient(145deg,#211c38,#101222);border-color:#c5a76f50}
+dialog{box-shadow:0 0 70px #7c5cbb45}dialog::backdrop{background:#050610ba;backdrop-filter:blur(7px)}
+.ritual-dialog{text-align:center;max-width:480px;padding:42px 26px}.ritual-dialog p{min-height:3rem;color:#d2c5dc}.breath-orb{width:155px;height:155px;margin:0 auto 36px;display:grid;place-items:center;border:1px solid #f0d19c8c;border-radius:50%;background:radial-gradient(circle,#e4c18e38,transparent 70%);box-shadow:0 0 30px #d3a5e353,inset 0 0 32px #ded2fa28;animation:breathe 8s ease-in-out infinite}.breath-orb span{font-size:56px;color:#f4dba8;text-shadow:0 0 24px #f9d69a}
+#dailyBody{text-align:center;max-width:460px;margin:auto}#dailyBody .record-card{width:165px}#dailyBody>p:last-child{margin-top:20px}
+.record-thumb{border:0;background:none;color:var(--ivory);padding:0;text-align:center;max-width:100%}.record-thumb p{font-size:.78rem;margin:7px 0 0}
+.record-card{width:88px;max-width:100%;aspect-ratio:1086/1862;object-fit:contain;border-radius:4px;border:1px solid #ba9a63;box-shadow:0 6px 16px #0008}.record-card.reverse{transform:rotate(180deg)}
+.record-row{display:flex;flex-wrap:wrap;gap:14px;margin:16px 0}.history-entry{border-top:1px solid #c8b0783c;padding:20px 0}.history-entry h3{margin-bottom:6px}
+@keyframes breathe{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+@keyframes rotateOrbit{to{transform:rotate(360deg)}}@keyframes floatCard{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1deg) translateY(-8px)}}
+@media(max-width:800px){header{height:auto;min-height:62px;flex-wrap:wrap;gap:8px;padding:12px 16px}.brand{font-size:17px}nav{flex-wrap:wrap;gap:5px}.quiet{font-size:.75rem;padding:6px 9px}.hero-orbit{width:min(68vw,330px)}.hero-caption{font-size:.67rem}.spread-option{min-height:68px;padding:10px 7px}h1{font-size:46px}.spread-option small{font-size:.67rem}.reading-head .quiet{white-space:nowrap}.record-card{width:78px}}
+@media(prefers-reduced-motion:reduce){.hero-card.center,.o2,.breath-orb{animation:none}}

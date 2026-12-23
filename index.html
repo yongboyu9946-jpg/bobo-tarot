@@ -1,32 +1,35 @@
 <!doctype html>
-<html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0c16"><title>BOBO · 宇宙神谕</title><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0c16"><title>BOBO · 宇宙神諭</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
-<header><a class="brand" href="./"><span class="sigil">✦</span><span>BOBO <small>CELESTIAL ORACLE</small></span></a><nav><button id="libraryBtn" class="quiet">塔罗图鉴</button><button id="soundBtn" class="quiet" aria-pressed="false">音效：关</button></nav></header>
+<header><a class="brand" href="./"><span class="sigil">✦</span><span>BOBO <small>星辰神諭</small></span></a><nav><button id="dailyBtn" class="quiet">今日之牌</button><button id="historyBtn" class="quiet">占卜紀錄</button><button id="libraryBtn" class="quiet">塔羅圖鑑</button><button id="soundBtn" class="quiet" aria-pressed="false">音效：關</button></nav></header>
 <main>
 <section id="setup" class="layout">
-<div class="intro"><p class="overline">BOBO TAROT / 2.0</p><h1>宇宙神谕<span>在星光之中，听见自己。</span></h1><p class="subtitle">选择一种牌阵，提出你的问题。让古老的图像，为此刻的思考提供新的视角。</p>
-<label for="question">你想探索什么？</label><textarea id="question" maxlength="240" rows="3" placeholder="此刻，我最想了解的是……（可留空）"></textarea>
+<div class="intro"><p class="overline">星辰儀式 · 2.1</p><h1>宇宙神諭<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
+<label for="question">你想探索什麼？</label><textarea id="question" maxlength="240" rows="3" placeholder="此刻，我最想了解的是……（可留空）"></textarea>
 <div id="recommend" class="hint" aria-live="polite"></div>
-<div class="row-heading"><h2>选择牌阵</h2><span class="micro">完整 78 张韦特牌组</span></div><div id="spreadChoices" class="spread-grid"></div>
-<button id="begin" class="primary">进入占卜空间 <span>→</span></button><p class="disclaimer">塔罗用于自我探索，不是确定的未来预测。</p></div>
-<div class="hero"><div class="hero-orbit"><div class="orbit-line o1"></div><div class="orbit-line o2"></div><div class="orbit-line o3"></div><img class="hero-card left" src="assets/cards/02_High_Priestess.webp" alt="女祭司"><img class="hero-card right" src="assets/cards/19_Sun.webp" alt="太阳"><img class="hero-card center" src="assets/cards/17_Star.webp" alt="星星"></div><div class="hero-caption">THE RIDER–WAITE–SMITH COLLECTION <span>1909 · 78 CARDS</span></div></div>
+<div class="row-heading"><h2>選擇牌陣</h2><span class="micro">完整 78 張韋特牌組</span></div><div id="spreadChoices" class="spread-grid"></div>
+<button id="begin" class="primary">進入占卜空間 <span>✦</span></button><p class="disclaimer">塔羅用於自我探索，不是確定的未來預測。</p></div>
+<div class="hero"><div class="hero-orbit"><div class="orbit-line o1"></div><div class="orbit-line o2"></div><div class="orbit-line o3"></div><div class="celestial-cross" aria-hidden="true">✦</div><img class="hero-card left" src="assets/cards/02_High_Priestess.webp" alt="女祭司"><img class="hero-card right" src="assets/cards/19_Sun.webp" alt="太陽"><img class="hero-card center" src="assets/cards/17_Star.webp" alt="星星"></div><div class="hero-caption">經典萊德・韋特・史密斯塔羅 <span>1909 年 · 完整 78 張</span></div></div>
 </section>
 <section id="reading" hidden>
-<div class="reading-head"><button id="backBtn" class="quiet">← 返回</button><div><p class="overline" id="spreadName"></p><h2 id="stageTitle">让牌阵回应你的直觉</h2></div><button id="gestureBtn" class="quiet" aria-pressed="false">启用手势</button></div>
-<div class="table-shell"><div id="scene" tabindex="0" aria-label="3D塔罗交互空间"><canvas id="world"></canvas><div id="cursor" hidden></div><div id="sceneHint" aria-live="polite"></div></div><div class="camera-box" id="cameraBox" hidden><video id="camera" autoplay muted playsinline></video><span id="cameraStatus">准备中</span></div><div id="progress" class="progress" aria-live="polite"></div>
+<div class="reading-head"><button id="backBtn" class="quiet">← 返回</button><div><p class="overline" id="spreadName"></p><h2 id="stageTitle">讓牌陣回應你的直覺</h2></div><button id="gestureBtn" class="quiet" aria-pressed="false">啟用手勢</button></div>
+<div class="table-shell"><div id="scene" tabindex="0" aria-label="3D塔羅互動空間"><canvas id="world"></canvas><div id="cursor" hidden></div><div id="sceneHint" aria-live="polite"></div></div><div class="camera-box" id="cameraBox" hidden><video id="camera" autoplay muted playsinline></video><span id="cameraStatus">準備中</span></div><div id="progress" class="progress" aria-live="polite"></div>
 <div id="slotLabels" class="slot-labels"></div></div>
-<div id="deckControls" class="controls"><button id="prev" class="quiet" aria-label="上一组卡牌">←</button><button id="shuffle" class="quiet">重新洗牌</button><span id="pageText" class="micro"></span><button id="next" class="quiet" aria-label="下一组卡牌">→</button></div>
-<div id="accessibleDeck" class="keyboard-grid" aria-label="选牌快捷操作"></div>
-<div id="revealControls" class="controls" hidden><button id="revealAll" class="primary">逐张揭示</button></div><p id="gestureHelp" class="hint" hidden>食指指向牌面 · 拇指食指捏合选牌或翻牌 · 张开手掌横扫切换牌组。首次使用请保持手在镜头内。</p>
-<section id="results" hidden><p class="overline">THE READING</p><h2>牌阵启示</h2><p id="asked" class="subtitle"></p><div id="resultCards"></div><div class="synthesis"><h3>综合思考</h3><p id="summary"></p><p class="hint">传统牌义和情境提示仅供反思；高风险决定请依据现实信息与专业意见。</p></div><div class="controls"><button id="again" class="primary">开始新的占卜</button><button id="save" class="quiet">保存本次记录</button></div></section>
+<div id="deckControls" class="controls"><button id="prev" class="quiet" aria-label="上一組卡牌">←</button><button id="shuffle" class="quiet">重新洗牌</button><span id="pageText" class="micro"></span><button id="next" class="quiet" aria-label="下一組卡牌">→</button></div>
+<div id="accessibleDeck" class="keyboard-grid" aria-label="選牌快捷操作"></div>
+<div id="revealControls" class="controls" hidden><button id="revealAll" class="primary">逐張揭示</button></div><p id="gestureHelp" class="hint" hidden>食指指向牌面 · 拇指食指捏合選牌或翻牌 · 張開手掌橫掃切換牌組。首次使用請保持手在鏡頭內。</p>
+<section id="results" hidden><p class="overline">星辰回應</p><h2>牌陣啟示</h2><p id="asked" class="subtitle"></p><div id="resultCards"></div><div class="synthesis"><h3>綜合思考</h3><p id="summary"></p><p class="hint">傳統牌義和情境提示僅供反思；高風險決定請依據現實資訊與專業意見。</p></div><div class="controls"><button id="again" class="primary">開始新的占卜</button><button id="save" class="quiet">儲存本次紀錄</button></div></section>
 </section>
 </main>
-<footer>BOBO CELESTIAL ORACLE <span>·</span> RWS 公版牌面 · <button id="creditsBtn" class="quiet">来源与隐私</button></footer>
-<dialog id="catalog"><div class="modal-head"><div><p class="overline">78 CARDS</p><h2>塔罗图鉴</h2></div><button class="quiet close">关闭 ×</button></div><div class="filters"><input id="search" placeholder="搜索牌名或关键词"><select id="filter"><option value="all">全部</option><option value="major">大阿卡纳</option><option value="Wands">权杖</option><option value="Cups">圣杯</option><option value="Swords">宝剑</option><option value="Pents">星币</option></select></div><div id="catalogGrid"></div></dialog>
-<dialog id="detail"><div class="modal-head"><h2 id="detailName"></h2><button class="quiet close">关闭 ×</button></div><div id="detailBody"></div></dialog>
-<dialog id="credits"><div class="modal-head"><h2>来源与隐私</h2><button class="quiet close">关闭 ×</button></div><p>经典 Rider–Waite–Smith 牌组（1909），Pamela Colman Smith 绘制。图像来自 Wikimedia Commons 的公版扫描，经 mixvlad/TarotCards 提供的 1086×1862 版本转换为 WebP。<a href="assets/asset-manifest.json">逐张来源与授权记录</a>。</p><p>摄像头由你主动授权；手部关键点识别在浏览器内运行，不上传视频、不录制。关闭手势即停止摄像头。问题与记录不会发送到服务器；保存按钮仅下载本地 JSON。</p><p>本版使用本地传统牌义及规则化情境提示，不冒充实时 AI 解读。</p></dialog>
+<footer>BOBO 星辰神諭 <span>·</span> RWS 公版牌面 · <button id="creditsBtn" class="quiet">來源與隱私</button></footer>
+<dialog id="catalog"><div class="modal-head"><div><p class="overline">完整 78 張牌</p><h2>塔羅圖鑑</h2></div><button class="quiet close">關閉 ×</button></div><div class="filters"><input id="search" placeholder="搜尋牌名或關鍵字"><select id="filter"><option value="all">全部</option><option value="major">大阿卡納</option><option value="Wands">權杖</option><option value="Cups">聖杯</option><option value="Swords">寶劍</option><option value="Pents">星幣</option></select></div><div id="catalogGrid"></div></dialog>
+<dialog id="detail"><div class="modal-head"><h2 id="detailName"></h2><button class="quiet close">關閉 ×</button></div><div id="detailBody"></div></dialog>
+<dialog id="credits"><div class="modal-head"><h2>來源與隱私</h2><button class="quiet close">關閉 ×</button></div><p>經典 Rider–Waite–Smith 牌組（1909），Pamela Colman Smith 繪製。圖像來自 Wikimedia Commons 的公版掃描，經 mixvlad/TarotCards 提供的 1086×1862 版本轉換為 WebP。<a href="assets/asset-manifest.json">逐張來源與授權紀錄</a>。</p><p>相機由你主動授權；手部關鍵點辨識在瀏覽器內運行，不上傳影片、不錄製。關閉手勢即停止相機。問題與紀錄僅保存在此瀏覽器，最多保留最近 100 次；匯出按鈕僅下載本機 JSON。</p><p>本版使用本地傳統牌義及規則化情境提示，不冒充即時 AI 解讀。</p></dialog>
+<dialog id="ritual" class="ritual-dialog"><div class="breath-orb" aria-hidden="true"><span>✦</span></div><h2>靜心片刻</h2><p id="breathText" aria-live="polite">慢慢吸氣，默念你的問題。</p><button id="skipRitual" class="quiet">略過，開始抽牌</button></dialog>
+<dialog id="daily"><div class="modal-head"><h2>今日之牌</h2><button class="quiet close">關閉 ×</button></div><div id="dailyBody"></div></dialog>
+<dialog id="history"><div class="modal-head"><h2>占卜紀錄</h2><button class="quiet close">關閉 ×</button></div><p class="hint">紀錄僅儲存在此瀏覽器，最多保留最近 100 次。</p><div id="historyBody"></div></dialog>
 <script src="starfield.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>

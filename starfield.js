@@ -5,6 +5,21 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let width = 0, height = 0, dpr = 1, stars = [], meteors = [];
   let driftX = 0, driftY = 0, targetX = 0, targetY = 0, nextMeteor = 0;
+  const nebula=document.createElement('canvas');
+  function seedNebula(){
+    nebula.width=Math.max(1,Math.round(width*.48));nebula.height=Math.max(1,Math.round(height*.48));
+    const g=nebula.getContext('2d'),w=nebula.width,h=nebula.height;
+    let seed=391;const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    for(let i=0;i<170;i++){
+      const t=random(),x=w*(.18+.9*t),y=h*(.85-.72*t+(random()-.5)*.36),r=w*(.035+random()*.13);
+      const glow=g.createRadialGradient(x,y,0,x,y,r),tint=i%3===0?'108,74,156':i%3===1?'56,78,153':'147,97,148';
+      glow.addColorStop(0,'rgba('+tint+','+(.015+random()*.055)+')');glow.addColorStop(.45,'rgba('+tint+',.018)');glow.addColorStop(1,'rgba('+tint+',0)');
+      g.fillStyle=glow;g.fillRect(x-r,y-r,r*2,r*2);
+    }
+    for(let i=0;i<700;i++){
+      const t=random(),x=w*(.12+.92*t),y=h*(.91-.77*t+(random()-.5)*.22);g.fillStyle='rgba(216,205,245,'+(.08+random()*.26)+')';g.fillRect(x,y,.65,.65);
+    }
+  }
 
   function seedStars() {
     const count = Math.min(360, Math.max(130, Math.floor(width * height / 5200)));
@@ -21,7 +36,7 @@
     width = innerWidth; height = innerHeight;
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); seedStars();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); seedStars(); seedNebula();
   }
 
   function spawnMeteor(now) {
@@ -46,7 +61,7 @@
   }
 
   function frame(now) {
-    ctx.clearRect(0, 0, width, height); drawNebula();
+    ctx.clearRect(0, 0, width, height); ctx.drawImage(nebula,0,0,width,height); drawNebula();
     driftX += (targetX - driftX) * .018; driftY += (targetY - driftY) * .018;
     for (const s of stars) {
       const shimmer = reduceMotion ? 1 : .7 + Math.sin(now * s.speed + s.phase) * .3;
