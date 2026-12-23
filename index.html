@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0c16"><title>BOBO · 宇宙神諭</title><link rel="stylesheet" href="style.css?v=2.1.1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080813"><title>BOBO · 宇宙神諭</title><link rel="stylesheet" href="style.css?v=2.1.2"></head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
 <header><a class="brand" href="./"><span class="sigil">✦</span><span>BOBO <small>星辰神諭</small></span></a><nav><button id="dailyBtn" class="quiet">今日之牌</button><button id="historyBtn" class="quiet">占卜紀錄</button><button id="libraryBtn" class="quiet">塔羅圖鑑</button><button id="soundBtn" class="quiet" aria-pressed="false">音效：關</button></nav></header>
 <main>
 <section id="setup" class="layout">
-<div class="intro"><p class="overline">星辰儀式 · 2.1</p><h1>宇宙神諭<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
+<div class="intro"><p class="overline">星辰儀式 · 2.1.2</p><h1>宇宙神諭<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
 <label for="question">你想探索什麼？</label><textarea id="question" maxlength="240" rows="3" placeholder="此刻，我最想了解的是……（可留空）"></textarea>
 <div id="recommend" class="hint" aria-live="polite"></div>
 <div class="row-heading"><h2>選擇牌陣</h2><span class="micro">完整 78 張韋特牌組</span></div><div id="spreadChoices" class="spread-grid"></div>
@@ -14,12 +14,12 @@
 <div class="hero"><div class="hero-orbit"><div class="orbit-line o1"></div><div class="orbit-line o2"></div><div class="orbit-line o3"></div><div class="celestial-cross" aria-hidden="true">✦</div><img class="hero-card left" src="assets/cards/02_High_Priestess.webp" alt="女祭司"><img class="hero-card right" src="assets/cards/19_Sun.webp" alt="太陽"><img class="hero-card center" src="assets/cards/17_Star.webp" alt="星星"></div><div class="hero-caption">經典萊德・韋特・史密斯塔羅 <span>1909 年 · 完整 78 張</span></div></div>
 </section>
 <section id="reading" hidden>
-<div class="reading-head"><button id="backBtn" class="quiet">← 返回</button><div><p class="overline" id="spreadName"></p><h2 id="stageTitle">讓牌陣回應你的直覺</h2></div><button id="gestureBtn" class="quiet" aria-pressed="false">啟用手勢</button></div>
-<div class="table-shell"><div id="scene" tabindex="0" aria-label="3D塔羅互動空間"><canvas id="world"></canvas><div id="cursor" hidden></div><div id="sceneHint" aria-live="polite"></div></div><div class="camera-box" id="cameraBox" hidden><video id="camera" autoplay muted playsinline></video><span id="cameraStatus">準備中</span></div><div id="progress" class="progress" aria-live="polite"></div>
+<div class="reading-head"><button id="backBtn" class="quiet">返回</button><div><p class="overline" id="spreadName"></p><h2 id="stageTitle">讓牌陣回應你的直覺</h2></div><button id="gestureBtn" class="quiet" aria-pressed="false">啟用手勢</button></div>
+<div class="table-shell"><div id="scene" tabindex="0" aria-label="78 張懸浮塔羅牌"><canvas id="world"></canvas><div id="cursor" hidden></div><div id="sceneHint" aria-live="polite"></div><div id="ritualFlash" aria-hidden="true"></div></div><div class="camera-box" id="cameraBox" hidden><video id="camera" autoplay muted playsinline></video><span id="cameraStatus">準備中</span></div><div id="progress" class="progress" aria-live="polite"></div>
 <div id="slotLabels" class="slot-labels"></div></div>
-<div id="deckControls" class="controls"><button id="prev" class="quiet" aria-label="上一組卡牌">←</button><button id="shuffle" class="quiet">重新洗牌</button><span id="pageText" class="micro"></span><button id="next" class="quiet" aria-label="下一組卡牌">→</button></div>
-<div id="accessibleDeck" class="keyboard-grid" aria-label="選牌快捷操作"></div>
-<div id="revealControls" class="controls" hidden><button id="revealAll" class="primary">逐張揭示</button></div><p id="gestureHelp" class="hint" hidden>食指指向牌面 · 拇指食指捏合選牌或翻牌 · 張開手掌橫掃切換牌組。首次使用請保持手在鏡頭內。</p>
+<div id="deckControls" class="controls"><span id="pageText" class="micro"></span><button id="shuffle" class="quiet">重新洗牌</button></div>
+<details id="accessiblePanel"><summary>鍵盤／編號選牌</summary><div id="accessibleDeck" class="keyboard-grid" aria-label="78 張牌的選牌快捷操作"></div></details>
+<div id="revealControls" class="controls" hidden><button id="revealAll" class="primary">逐張揭示</button></div><p id="gestureHelp" class="hint" hidden>食指指向牌面，稍停片刻後捏合拇指與食指，即可抽牌或翻牌。放開手指再選下一張。</p>
 <section id="results" hidden><p class="overline">星辰回應</p><h2>牌陣啟示</h2><p id="asked" class="subtitle"></p><div id="resultCards"></div><div class="synthesis"><h3>綜合思考</h3><p id="summary"></p><p class="hint">傳統牌義和情境提示僅供反思；高風險決定請依據現實資訊與專業意見。</p></div><div class="controls"><button id="again" class="primary">開始新的占卜</button><button id="save" class="quiet">儲存本次紀錄</button></div></section>
 </section>
 </main>
@@ -30,6 +30,6 @@
 <dialog id="ritual" class="ritual-dialog"><div class="breath-orb" aria-hidden="true"><span>✦</span></div><h2>靜心片刻</h2><p id="breathText" aria-live="polite">慢慢吸氣，默念你的問題。</p><button id="skipRitual" class="quiet">略過，開始抽牌</button></dialog>
 <dialog id="daily"><div class="modal-head"><h2>今日之牌</h2><button class="quiet close">關閉 ×</button></div><div id="dailyBody"></div></dialog>
 <dialog id="history"><div class="modal-head"><h2>占卜紀錄</h2><button class="quiet close">關閉 ×</button></div><p class="hint">紀錄僅儲存在此瀏覽器，最多保留最近 100 次。</p><div id="historyBody"></div></dialog>
-<script src="starfield.js?v=2.1.1"></script>
-<script type="module" src="app.js?v=2.1.1"></script>
+<script src="starfield.js?v=2.1.2"></script>
+<script type="module" src="app.js?v=2.1.2"></script>
 </body></html>

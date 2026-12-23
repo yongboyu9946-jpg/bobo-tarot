@@ -55,3 +55,27 @@ dialog{box-shadow:0 0 70px #7c5cbb45}dialog::backdrop{background:#050610ba;backd
 @keyframes rotateOrbit{to{transform:rotate(360deg)}}@keyframes floatCard{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1deg) translateY(-8px)}}
 @media(max-width:800px){header{height:auto;min-height:62px;flex-wrap:wrap;gap:8px;padding:12px 16px}.brand{font-size:17px}nav{flex-wrap:wrap;gap:5px}.quiet{font-size:.75rem;padding:6px 9px}.hero-orbit{width:min(68vw,330px)}.hero-caption{font-size:.67rem}.spread-option{min-height:68px;padding:10px 7px}h1{font-size:46px}.spread-option small{font-size:.67rem}.reading-head .quiet{white-space:nowrap}.record-card{width:78px}}
 @media(prefers-reduced-motion:reduce){.hero-card.center,.o2,.breath-orb{animation:none}}
+
+/* Unbounded celestial reading space. */
+html{overflow-x:hidden}body{overflow-x:clip}
+#starfield{width:100%;height:100%;background:#050611 url('assets/art/nebula.webp') center/cover no-repeat}
+body:before{background:linear-gradient(90deg,#05061090,transparent 68%),linear-gradient(0deg,#05061090,transparent 32%)}
+body.in-reading:before{background:radial-gradient(ellipse at 50% 47%,transparent 20%,#04051070 100%)}
+body.in-reading main{max-width:none;width:100%;padding:20px clamp(10px,2.6vw,40px) 44px}
+.reading-head{max-width:1500px;margin:0 auto 8px}.reading-head h2{font-weight:400;letter-spacing:.09em}
+.table-shell{border:0;border-radius:0;box-shadow:none;background:transparent;backdrop-filter:none;overflow:visible}
+#scene{position:relative;height:clamp(520px,70vh,830px);width:100%;background:transparent;overflow:visible;touch-action:pan-y}
+#world{display:block;width:100%;height:100%;touch-action:pan-y}
+#sceneHint{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border:0;border-radius:0;background:none;box-shadow:none;color:#e8dfcd;letter-spacing:.08em;text-align:center;font-size:.83rem;pointer-events:none;text-shadow:0 2px 10px #000}
+.progress{position:absolute;top:12px;right:12px;bottom:auto;background:none;border:0;color:#e3c894;font-size:.78rem;pointer-events:none}
+.slot-labels{background:none;border:0;justify-content:center;gap:12px;min-height:40px}.slot-label{background:none;border:0;color:#c9c3d1}.slot-label.active{color:#f1d39c}
+#deckControls{margin-top:0;gap:18px}.micro{color:#d2c7b1;font-size:.79rem;letter-spacing:.09em}
+#accessiblePanel{max-width:650px;margin:12px auto;text-align:center;color:#a8a3b6;font-size:.75rem}#accessiblePanel summary{cursor:pointer;letter-spacing:.06em}
+.keyboard-grid{display:grid!important;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px;margin:12px 0}
+.keyboard-grid button{padding:6px 2px;min-width:0;font-size:.68rem;background:#14132a96;border:1px solid #bca47645;color:#e9d5b1;border-radius:3px}
+#ritualFlash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#dfd0a427,transparent 65%);opacity:0}
+#ritualFlash.pulse{animation:ritual-pulse .95s ease-out}@keyframes ritual-pulse{0%{opacity:.8}100%{opacity:0}}
+#results{max-width:1400px;margin:40px auto}#scene:focus-visible{outline:1px solid #d8bd7d50}
+.hero-orbit{overflow:clip}
+@media(max-width:700px){body.in-reading main{padding:16px 4px 36px}#scene{height:clamp(480px,65svh,650px)}.reading-head{padding:0 8px}.reading-head h2{font-size:17px;letter-spacing:.02em}.reading-head .overline{font-size:.61rem}#sceneHint{top:22px;font-size:.73rem}.progress{top:0;right:8px;font-size:.66rem}.slot-labels{flex-wrap:wrap}.keyboard-grid{grid-template-columns:repeat(13,minmax(0,1fr));padding:0 8px}.hero-orbit{max-width:100%}.camera-box{transform:scale(.72);transform-origin:top right}}
+@media(prefers-reduced-motion:reduce){#ritualFlash.pulse{animation:none}}

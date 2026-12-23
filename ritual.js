@@ -1,4 +1,4 @@
-import {cards} from './deck.js?v=2.1.1';
+import {cards} from './deck.js?v=2.1.2';
 
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
@@ -6,8 +6,8 @@ export function dayKey(date=new Date()){return [date.getFullYear(),String(date.g
 export function dailyCard(date=new Date()){
   const day=dayKey(date),saved=read('bobo.daily',null);
   if(saved?.day===day&&cards.some(c=>c.id===saved.id))return {day,card:cards.find(c=>c.id===saved.id),reverse:!!saved.reverse};
-  // Stable for the date even when browser storage is unavailable.
-  let hash=2166136261;for(const ch of day){hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0}
+  // Stable per browser and day.
+  let seed=read('bobo.daily.seed',null);if(seed===null){seed=globalThis.crypto?.randomUUID?.()||Math.random().toString(36);write('bobo.daily.seed',seed)}let hash=2166136261;for(const ch of seed+':'+day){hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0}
   const card=cards[hash%cards.length],reverse=!!(hash&128);write('bobo.daily',{day,id:card.id,reverse});return {day,card,reverse};
 }
 export function saveReading(record){return write('bobo.readings.v1',[record,...read('bobo.readings.v1',[])].slice(0,100))}
