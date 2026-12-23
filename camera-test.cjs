@@ -39,7 +39,7 @@ const done = (page, i) => page.waitForFunction(i => window.cameraTest.tracks[i]?
         }};
         export const HandLandmarker = {createFromOptions:async()=>({detectForVideo:()=>({landmarks:[]})})};
       `}));
-      if (process.env.BASE_APP) await page.route('**/app.js', route => route.fulfill({contentType:'text/javascript',path:process.env.BASE_APP}));
+      if (process.env.BASE_APP) await page.route('**/app.js*', route => route.fulfill({contentType:'text/javascript',path:process.env.BASE_APP}));
       await page.goto(url);
       return {ctx,page,errors};
     }

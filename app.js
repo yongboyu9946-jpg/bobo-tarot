@@ -1,6 +1,6 @@
 import * as THREE from './assets/vendor/three.module.js';
-import {cards,spreads,shuffleDeck,topic,synthesize} from './deck.js';
-import {dailyCard,saveReading,readings,setAudio,chime} from './ritual.js';
+import {cards,spreads,shuffleDeck,topic,synthesize} from './deck.js?v=2.1.1';
+import {dailyCard,saveReading,readings,setAudio,chime} from './ritual.js?v=2.1.1';
 const $=id=>document.getElementById(id), q=$('question');let spread=spreads[1],deck=[],selected=[],page=0,stage='setup',sceneReady=false,sound=false,ctx=null,gesture=false,gestureStarting=false,stream=null,detector=null,gestureModelPromise=null,gestureRAF=0,hover=null,world,camera,renderer,deckGroup,slotGroup,ghostGroup,stars,backTex,edge,slotMeshes=[],deckMeshes=[],W=10,H=8,raf=0,gestureToken=0;
 const batch=13, pages=6, ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), loader=new THREE.TextureLoader(),textures=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tone(freq=370){chime(freq)}
