@@ -150,6 +150,7 @@ const focus={
 };
 const domains=[/感情|愛情|爱情|戀|恋|分手|復合|复合|曖昧|暧昧|喜歡|喜欢|婚|伴侶|伴侣|前任|對象|对象|他|她|桃花|關係|关系/,/工作|事業|事业|職|职|公司|面試|面试|offer|跳槽|薪|創業|创业|生意|客戶|客户/i,/考|學|学|論文|论文|答辯|答辩|畢業|毕业|錄取|录取/,/友誼|友谊|朋友|家人|父母|同事|人際|人际/,/自我|焦慮|焦虑|迷茫|情緒|情绪|壓力|压力|失眠/];
 function domain(q){
+ if(former.test(q))return 0;
  if(/男友|女友|男朋友|女朋友|喜[欢歡]|[复復]合|[暧曖]昧/.test(q))return 0;
  return [2,1,3,0,4].find(i=>domains[i].test(q));
 }
@@ -239,7 +240,13 @@ export function interpret(spread,drawn,question=''){
    const m=meanings.get(c.id),t=m.threads[+!!r];
    return {id:c.id,t,reverse:r,name:c.name+(r?'逆位':''),word:r?c.down:c.up,ask:focus[t][d]};
  });
- const lines=parts.map((p,i)=>lenses[s][i]+'，'+p.ask+'？');
+ const seen=new Set();
+ const lines=parts.map((p,i)=>{
+   const repeated=seen.has(p.ask);
+   seen.add(p.ask);
+   return repeated||s==='daily'?'':lenses[s][i]+'，'+p.ask+'？';
+ });
+ if(s==='bond'&&q&&(domain(q)===0||former.test(q)||/还[有会].*可能|還[有會].*可能|復合|复合|能在一起|聯絡|联系/.test(q))&&!/还是|還是/.test(q))return bondReading(parts,q);
  const pivot=parts[{time:1,career:0,bond:2,inner:1,choice:0,daily:0}[s]];
  const tone='耗界守'.includes(pivot.t)?1:'行明實合養'.includes(pivot.t)?0:2;
  const answers=intents.filter(([re])=>re.test(q)).slice(0,2).map(row=>row[1+tone]);
@@ -250,8 +257,12 @@ export function interpret(spread,drawn,question=''){
  const intro=answers.length?answers.join(''):(q?'談到「'+q.replace(/[？?。]+$/,'')+'」，':'')+pivot.name+'的「'+pivot.word+'」值得多看一眼。'+['回想最近一次見面，','回到實際分工，','翻開上一次練習，','回想上次相處，','先聽聽身體的反應，','從最近的一件小事想起，'][d]+pivot.ask+'？';
  const place=q.match(/回(?:老家)?([一-龥]{2,5}?)(?:发展|發展|工作|定居)/)?.[1];
  const out=[(place?'回到'+place+'後，你希望普通的一週怎麼過？':'')+(period&&answers.length?'把「'+period+'」當作觀察期。':'')+intro];
- if(s==='daily'&&!answers.length)out.push('今晚回看時，記下一個呼應這張牌的瞬間，也留意一件出乎意料的事。');
- if(s==='daily'&&answers.length)out.push('今天抽到'+pivot.name+'，可以用「'+pivot.word+'」來提醒自己。'+lines[0]);
+ if(s==='daily'){
+   const entry=meanings.get(pivot.id);
+   const meaning=pivot.reverse?entry.down:entry.up;
+   return {lines,summary:[pivot.name+' · '+pivot.word+'\n'+meaning,...answers,q&&!answers.length&&d!==5?pivot.ask+'？':''].filter(Boolean).join('\n\n')};
+ }
+
  if(s==='choice'&&answers.length)out.push('決定的起點落在'+pivot.name+'。'+lines[0]);
  for(const [i,j] of paths[s]){
    const a=parts[i],b=parts[j];
@@ -259,7 +270,7 @@ export function interpret(spread,drawn,question=''){
    out.push(title+'（'+a.name+'、'+b.name+'）\n'+connect(a,b));
  }
  if(s==='choice')out.push('若只能承受一種代價，你更能面對 A 的「'+parts[2].word+'」，還是 B 的「'+parts[4].word+'」？');
- else if(s!=='daily'&&answers.length&&!out.some(x=>x.includes(parts.at(-1).ask)))out.push(lines.at(-1));
+ 
  return {lines,summary:out.join('\n\n')};
 }
 export function synthesize(...args){return interpret(...args).summary}
@@ -302,4 +313,60 @@ function comparePaths(parts,options){
  const left=context[0]?.[4]||a.ask,right=context[1]?.[4]||b.ask;
  paragraphs.push('把時間拉到半年後。衡量第一條路，看'+left+'；第二條路，則看'+right+'。'+(context[0]?.[3]||context[1]?.[3]||''));
  return {lines,summary:paragraphs.join('\n\n')};
+}
+
+// Read a relationship from four different perspectives. The second position
+// describes observable behaviour, never a claim about somebody's private thoughts.
+const relational={
+ 合:['你在意的可能是兩人都願意向前一步的感覺。','有來有往的訊號，是對方也會開啟話題。','互動裡有可以接續的地方，尤其是彼此願意回應具體需求時。','把下一次安排留給兩個人一起決定。','有再靠近的空間，前提是兩個人都在往前走。'],
+ 養:['你願意給這份感情時間，也可能因此把自己的需要排在後面。','對方是否關心你的近況，可以從過後還記不記得你說過的事來看。','這段關係有慢慢回暖的餘地，過程更像累積信任。','讓一次相處輕鬆結束，給彼此留下願意再見的理由。','可以先恢復讓人感到自在的交流，信任需要更長的時間。'],
+ 變:['你對這段感情的期待可能已經在變。','留意對方最近改變了哪些做法，方向還需要觀察。','兩人的相處條件已經到了需要重新評估的時候。','把一個曾經默認的約定拿出來重談。','照原來的方式繼續會有困難，新的可能取決於相處方式能否改變。'],
+ 停:['你或許還需要一點時間，才知道自己想靠近到哪裡。','回應慢只能說明進展有限，無法單憑沉默判斷心意。','眼下較難看到明確進展，留白也給了彼此整理感受的時間。','先替等待定一個期限，到了那天就依已有的回應做決定。','目前更像停在觀望期，暫時缺乏向前的訊號。'],
+ 行:['你想做點什麼，讓這段關係有個方向。','比起言語中的熱度，對方有沒有把邀約落實更值得留意。','一次主動可能打開局面，後續能走多遠還看另一方如何接住。','若對方願意往來，提出一次容易答應也容易拒絕的邀請。','可以試著踏出小小一步，先看有沒有回應。'],
+ 實:['你在意的是這段感情能不能走進日常。','能否守約，比一時的表態更能反映投入程度。','共同生活裡的安排，會比一場談心更影響走向。','談一件具體的小事，例如忙起來時怎麼安排相處。','有往穩定發展的空間，得靠日常投入慢慢證實。'],
+ 界:['你心裡有條不願再退的線。','對方已說明的界線，應當按原意理解。','兩個人對親密程度的期待可能有落差。','說清楚自己能接受什麼，也尊重對方的拒絕。','眼下要先確認雙方是否都願意靠近。'],
+ 明:['你希望得到一個清楚的說法。','把對方親口說過的話和你的推測分開。','有些一直含糊的期待，現在有機會說得更清楚。','找個平靜的時刻，只談目前最需要確認的一件事。','有談清楚的機會，答案也可能讓人放下期待。'],
+ 霧:['你可能正在用少量線索拼湊整個故事。','忽冷忽熱有不同原因，單次互動還看不出方向。','彼此尚未說明的部分，容易被期待或擔憂填滿。','暫時只相信能核對的事，別用猜測替對方作答。','訊號還很模糊，現階段不宜把期待當成進展。'],
+ 岔:['你可能同時想靠近，又想保護自己的生活。','若對方說法和行動不同，兩者之間的落差值得留意。','兩人可能對下一步有不同想像，尤其是承諾的程度。','先說清自己想要的關係，再聽對方的版本。','還有不同走向，關鍵在於兩人想去的地方是否一致。'],
+ 守:['熟悉感可能是你依然惦記這段關係的原因之一。','對方保留多少私人空間，和願不願意交往是兩件事。','維持現狀的力量比較強，改變關係需要新的契機。','保留自己原有的生活安排，避免為等待騰空所有時間。','短期內較容易維持現狀，突破需要雙方都有意願。'],
+ 耗:['你為這段關係花掉的力氣值得被看見。','若每次都需要你追問才有答覆，這種互動本身就值得重視。','投入若長期落在同一個人身上，感情很難靠熱情維持。','先停下最讓你疲憊的那件事，看看另一方是否也會出力。','眼下繼續加碼容易讓人疲憊，先看付出能否得到回應。']
+};
+const nuances={
+ 'm8+':['你或許還想靠近，只是把這份期待收得很輕，怕給對方壓力。',null,null,'可以坦白表達一次心意，也容許自己聽到不同的答案。'],
+ 'Pents3-':[null,'鬆開緊握的錢幣，既可能是放下戒心，也可能是放下執著。兩者在剛開始時很難分辨。',null,'試著鬆開對結果的要求，讓對方有自由回應的空間。'],
+ 'm16+':[null,null,'高塔動搖的是兩人原先對這段關係的想像。即使感情還在，舊的相處方式也未必撐得住。','先說清楚哪件事讓原本的信任動搖，暫時不用急著承諾。'],
+ 'Pents9+':[null,null,'你們能否融入彼此長久的生活，可能比當下的心動更重要。','星幣十落在建議位，提醒你觀察兩人是否願意把彼此放進長期安排。它無法保證一個圓滿結局。'],
+ 'Cups5+':['你想念的也許是那時候的自己，以及曾經被理解的感覺。',null,'回憶可能讓兩個人重新親近，但當年的默契還需要在今天重新驗證。'],
+ 'Cups1+':[null,null,'兩只杯子舉在相近的高度，這段關係往前走的條件是雙方都能自在地表達需要。'],
+ 'm18+':[null,null,'月光下很難分辨路的遠近。當訊息不完整時，一次熱情和一次冷淡都容易被放大。']
+};
+const former=/前任|前一?段(?:的)?[关關][系係]|上一段[感戀恋關关]|曾[经經]在一起|分手[后後]|[复復]合|挽回|[旧舊][爱愛]|破[镜鏡]重[圆圓]|重新[开開]始一段感情/;
+function bondReading(parts,q){
+ const [me,other,dynamic,guide]=parts;
+ const lines=parts.map((p,i)=>nuances[p.id+(p.reverse?'-':'+')]?.[i]||relational[p.t][i]);
+ const tower=dynamic.id==='m16'&&!dynamic.reverse;
+ const feeling=/喜[欢歡]|[爱愛]我|想我|在乎|心意/.test(q);
+ const contact=/主[动動]|[联聯][络絡系繫]|找我|消息|訊息/.test(q);
+ const past=former.test(q);
+ const outlook=relational[dynamic.t][4];
+ let opening=outlook;
+ if(past)opening=tower?'重新聯絡仍有可能，但這組牌對直接復合的支持有限。':'談到復合，'+outlook;
+ if(feeling)opening='對方是否還喜歡你，牌面無法替本人確認。'+(past?'即使仍有牽掛，願不願意再試一次也要分開看。':outlook);
+ else if(contact)opening=/我[該该要]|我要不要|我能不能/.test(q)?'如果對方沒有要求停止聯絡，可以先想清楚，一次簡短的問候沒有得到回覆時，你能否接受。':'很難據此斷定誰會先聯絡。'+outlook;
+ else if(!past&&/分手|離開|离开|放下/.test(q))opening='衡量去留時，值得先看這段關係目前能給你什麼。'+outlook;
+ const perspective=me.id==='m8'&&!me.reverse&&other.id==='Pents3'&&other.reverse?
+ '力量裡的手輕輕扶著獅子，星幣四逆位的手卻在鬆開。你可能用克制給彼此留餘地，對方的鬆動卻有兩種讀法。若只是卸下防備，往來可能慢慢增加；若是在告別，態度也可以溫和，卻不再延續話題。':
+ me.name+'裡的「'+me.word+'」和'+other.name+'的「'+other.word+'」放在一起，'+(me.t===other.t?'兩邊有相似的顧慮，卻不一定期待同一個結果。':'要分開看你願意付出的部分，以及對方實際給出的回應。');
+ const link=tower&&guide.id==='Pents9'&&!guide.reverse?
+ '高塔掀開了舊有的屋頂，星幣十卻讓人看見一家人共處的庭院。這份安穩是需要兩個人重新建立的。'+(past?'如果再走到一起，當初讓你們分開的條件裡，有哪一件如今真的變了？':'把彼此對穩定的理解說清楚，才知道哪些共同的安排值得保留。'):
+ dynamic.name+'所指的「'+dynamic.word+'」，需要和'+guide.name+'一起看。'+lines[2];
+ const note=meanings.get(guide.id);
+ const advice=guide.reverse?note.down:note.up;
+ const specific=contact?'若已經發出邀請，就把回應的空間留給對方。':feeling?'觀察沒有你提醒時，對方會不會也主動關心你的近況。':past?'一次敘舊可以很溫暖，能否重新相處還要看此後各自做了哪些改變。':'';
+ const end=guide.id==='Pents9'&&!guide.reverse?
+  specific+'如果兩人都願意再見，留意下一次見面能否從一句「有空再約」，變成彼此都留好了時間的約定。':
+  specific+advice;
+ const sections=[opening,perspective,link,end];
+ if(!link.includes(guide.name)&&!end.includes(guide.name))sections[2]+=' '+guide.name+'的「'+guide.word+'」提供了另一個角度。';
+ return {guideInSummary:end.endsWith(advice),lines:lines.map(l=>sections.some(t=>t.includes(l))?'':l),summary:sections.join('\n\n')};
 }

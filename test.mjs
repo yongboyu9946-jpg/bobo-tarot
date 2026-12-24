@@ -74,3 +74,23 @@ test('a fixed five-card draw changes both options with the question',()=>{
  assert.match(readings[3][1],/學費/);
  assert.match(readings[3][2],/下班/);
 });
+test('former relationship: distinct roles, no invented dispute, advice changes the ending',()=>{
+ const h=draw('m8','Pents3','m16','Pents9');h[1].reverse=true;
+ const read=q=>interpret(spreads[2],h,q);
+ const q='我和前一段关系的人，还会有更多可能吗？';
+ const r=read(q);
+ assert.match(r.summary,/復合/);
+ assert.doesNotMatch(JSON.stringify(r),/爭執|行事曆|老習慣/);
+ assert.equal(new Set(r.lines).size,4);
+ assert.match(read('我和前任還能復合嗎').summary,/復合/);
+ assert.match(read('前任还喜欢我吗').summary,/喜歡/);
+ const endings=new Set();
+ for(const card of cards.slice(0,78).filter(c=>!h.slice(0,3).some(x=>x.card.id===c.id)))for(const reverse of [true,false]){
+  h[3]={card,reverse};endings.add(read(q).summary.split('\n\n').at(-1))
+ }
+ assert.equal(endings.size,150);
+});
+test('daily advice changes with card and orientation',()=>{
+ const all=cards.flatMap(card=>[true,false].map(reverse=>interpret(spreads[0],[{card,reverse}],'今天如何').summary.split('\n').at(-1)));
+ assert.equal(new Set(all).size,156);
+});
