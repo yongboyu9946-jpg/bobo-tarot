@@ -44,10 +44,38 @@ function focusAt(x,y){
 }
 function clearFocus(){hover=null;if(focusIndex!==null){focusIndex=null;layoutDeck();$('scene').dataset.focus=''}}
 let pointer=null;
-$('world').addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};hover=focusAt(e.clientX,e.clientY);if(e.pointerType!=='mouse')$('world').setPointerCapture(e.pointerId)});
-$('world').addEventListener('pointermove',e=>{if(pointer?.id===e.pointerId&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9)pointer.moved=true;hover=focusAt(e.clientX,e.clientY);$('world').style.cursor=hover?'pointer':'default'});
-$('world').addEventListener('pointerup',e=>{if(pointer?.id!==e.pointerId)return;const moved=pointer.moved||Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>9;pointer=null;hover=focusAt(e.clientX,e.clientY);if(!moved)activate(hover)});
-$('world').addEventListener('pointercancel',()=>{pointer=null;clearFocus()});
+const tapSlop=9;
+$('world').addEventListener('pointerdown',e=>{
+  if((pointer&&pointer.id!==e.pointerId)||e.button!==0)return;
+  hover=focusAt(e.clientX,e.clientY);
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,stage,
+    lockCard:stage==='draw'&&e.pointerType!=='mouse',card:hover};
+  if(e.pointerType!=='mouse')$('world').setPointerCapture(e.pointerId);
+});
+$('world').addEventListener('pointermove',e=>{
+  if(pointer){
+    if(pointer.id!==e.pointerId)return;
+    if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>tapSlop)pointer.moved=true;
+    // Virtual card lanes on phones are narrower than normal finger jitter.
+    if(pointer.lockCard&&!pointer.moved)return;
+  }
+  hover=focusAt(e.clientX,e.clientY);
+  $('world').style.cursor=hover?'pointer':'default';
+});
+$('world').addEventListener('pointerup',e=>{
+  if(pointer?.id!==e.pointerId)return;
+  const press=pointer;
+  pointer=null;
+  if(press.stage!==stage)return;
+  const moved=press.moved||Math.hypot(e.clientX-press.x,e.clientY-press.y)>tapSlop;
+  if(!moved&&press.lockCard){
+    if(press.card)activate(press.card);
+    return;
+  }
+  hover=focusAt(e.clientX,e.clientY);
+  if(!moved)activate(hover);
+});
+$('world').addEventListener('pointercancel',e=>{if(pointer?.id===e.pointerId){pointer=null;clearFocus()}});
 $('world').addEventListener('pointerleave',()=>{if(!pointer)clearFocus()});
 $('shuffle').onclick=()=>{if(selected.length){$('sceneHint').textContent='已選牌：請先返回開始新一輪';return}shuffleRitual()};
 $('revealAll').onclick=()=>{let i=selected.findIndex(x=>!x.revealed);if(i>=0)reveal(i)};$('begin').onclick=beginRitual;$('backBtn').onclick=()=>{stopGesture();shuffleToken++;ready=false;document.body.classList.remove('in-reading');stage='setup';$('reading').hidden=true;$('setup').hidden=false;window.scrollTo(0,0)};$('again').onclick=$('backBtn').onclick;
