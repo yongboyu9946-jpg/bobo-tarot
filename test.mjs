@@ -94,3 +94,38 @@ test('daily advice changes with card and orientation',()=>{
  const all=cards.flatMap(card=>[true,false].map(reverse=>interpret(spreads[0],[{card,reverse}],'今天如何').summary.split('\n').at(-1)));
  assert.equal(new Set(all).size,156);
 });
+test('all 468 authored daily contexts are distinct',()=>{
+ const cells=new Set();
+ for(const card of cards)for(const reverse of [true,false])for(const question of ['感情','工作','財運']){
+  const result=interpret(spreads[0],[{card,reverse}],question);
+  const value=result.summary.split('今天值得留意的一幕：')[1];
+  assert(value&&!value.includes('undefined'));cells.add(value)
+ }
+ assert.equal(cells.size,468)
+});
+test('every card and orientation in every position across seven contexts',()=>{
+ for(const s of spreads)for(const q of ['感情','換工作','財運','考試','朋友','焦慮','留在上海还是回武汉']){
+  for(let k=0;k<78;k++)for(const reverse of [true,false]){
+   const h=s.slots.map((_,i)=>({card:cards[(k+i)%78],reverse:i%2?!reverse:reverse}));
+   const r=interpret(s,h,q);
+   assert.equal(r.lines.length,h.length);
+   assert(!/undefined|null|NaN|適應新城市.*房租/.test(r.summary.split('「回武汉」')[0]+r.lines.slice(0,3).join('')));
+   assert(!JSON.stringify(r).includes('undefined'));
+  }
+ }
+});
+test('same cards vary by domain, slot, direction and neighbour',()=>{
+ const h=draw('m8','Pents3','m16');h[1].reverse=true;
+ const read=q=>interpret(spreads[1],h,q);
+ const money=read('財運');
+ assert.match(money.summary,/支出限制開始鬆動/);
+ assert.equal(money.summary.split('臨時多出').length,2);
+ assert.match(read('工作').summary,/願意讓出熟悉的角色/);
+ assert.match(read('感情').summary,/鬆開對關係的掌控/);
+ h[1].reverse=false;
+ assert.match(read('財運').summary,/保留現金緩衝/);
+ const orig=read('工作');
+ h[2]=draw('m17')[0];
+ assert.notEqual(orig.summary.split('\n\n').at(-1),read('工作').summary.split('\n\n').at(-1));
+ h.reverse();assert.notEqual(orig.lines[0],read('工作').lines[2]);
+});

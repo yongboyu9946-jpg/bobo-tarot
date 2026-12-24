@@ -151,6 +151,7 @@ const focus={
 const domains=[/感情|愛情|爱情|戀|恋|分手|復合|复合|曖昧|暧昧|喜歡|喜欢|婚|伴侶|伴侣|前任|對象|对象|他|她|桃花|關係|关系/,/工作|事業|事业|職|职|公司|面試|面试|offer|跳槽|薪|創業|创业|生意|客戶|客户/i,/考|學|学|論文|论文|答辯|答辩|畢業|毕业|錄取|录取/,/友誼|友谊|朋友|家人|父母|同事|人際|人际/,/自我|焦慮|焦虑|迷茫|情緒|情绪|壓力|压力|失眠/];
 function domain(q){
  if(former.test(q))return 0;
+ if(/換工作|换工作|工作|跳槽|[职職]涯/.test(q)&&!/考研|考試|考试/.test(q))return 1;
  if(/男友|女友|男朋友|女朋友|喜[欢歡]|[复復]合|[暧曖]昧/.test(q))return 0;
  return [2,1,3,0,4].find(i=>domains[i].test(q));
 }
@@ -204,70 +205,61 @@ const duos={
  'm15 m6':'相似的兩個身影，一次被鏈條牽住，一次站在天使面前。若沒有害怕失去的壓力，你還會做同樣的選擇嗎？',
  'Swords8 m18':'床上的人與月光下的小路都缺少日光。深夜裡最像事實的擔憂，值得留到白天重新核對。'
 };
-const lenses={
- daily:['今天可以留心'],time:['回頭看，當時的關鍵可能是','眼前值得弄清的是','如果照目前的節奏走，接下來要觀察'],
- bond:['從你這一側看','與其猜測對方心思，可以直接確認','看兩人反覆出現的互動','下一次溝通前，先想想'],
- career:['盤點現況時要看','你可以運用的判斷力，在於看清','容易被低估的難點在於','下一步先查清'],
- inner:['這份感受可能在提醒你去看','再往心裡問一層','給自己一點空間，試著回答'],
- choice:['兩條路都繞不開一個問題','走 A 時，值得試探','選 A 之前，別漏看','走 B 時，可以探索','選 B 要預先想好']
-};
 const paths={time:[[0,1],[1,2]],career:[[1,2],[0,3]],bond:[[0,1],[2,3]],inner:[[0,1],[1,2]],choice:[[1,2],[3,4]],daily:[]};
-function connect(a,b){
- const key=a.t+b.t,back=b.t+a.t;
- const special=!a.reverse&&!b.reverse&&(duos[a.id+' '+b.id]||duos[b.id+' '+a.id]);
- if(special)return special;
- if(a.t===b.t)return '兩張牌從不同方向問到了同一件事，'+a.ask+'？';
- const follow={
-   明:'先把「'+a.word+'」落到一件發生過的事上。哪些細節支持這個看法，哪些與它矛盾？',
-   合:'「'+a.word+'」會影響你怎麼回應別人。試著說出一個具體需要，看看彼此能否接得住。',
-   界:'即使正在經歷「'+a.word+'」，你仍能決定自己願意承擔到哪裡。',
-   行:'帶著「'+a.word+'」往前走時，挑一件能在短時間內得到回應的事來做。',
-   養:'在「'+a.word+'」背後，有什麼需要被好好照料？給它一段固定的時間，看看會不會改變。',
-   耗:'為了應付「'+a.word+'」，你最近犧牲了什麼？那可能比表面上的進度更值得注意。',
-   守:'「'+a.word+'」可能讓人更想抓住熟悉的東西。先分清哪些能帶來安全，哪些只是習慣。',
-   岔:'把「'+a.word+'」放進兩種不同的未來想一想。哪一種代價是你願意接受的？',
-   停:'遇到「'+a.word+'」時，留一段不用立即表態的時間，看看第一個念頭過後還剩下什麼。',
-   變:'「'+a.word+'」是這次轉折的背景。若沿用過去的方式，最先行不通的會是哪一步？',
-   實:'要看「'+a.word+'」有多大影響，可以從行事曆和實際投入找線索。',
-   霧:'「'+a.word+'」很容易替未知的地方添上情節。試著只描述你親眼見過的部分。'
- };
- return bridges[key]||bridges[back]||follow[b.t];
-}
 export function interpret(spread,drawn,question=''){
  const q=question.replace(/\s+/g,' ').trim(),s=spread.id;
+ const f=field(q,s);
  const d=domain(q)??({career:1,bond:0,inner:4}[s]??5);
  const parts=drawn.map(({card:c,reverse:r})=>{
    const m=meanings.get(c.id),t=m.threads[+!!r];
    return {id:c.id,t,reverse:r,name:c.name+(r?'逆位':''),word:r?c.down:c.up,ask:focus[t][d]};
  });
- const seen=new Set();
+ const options=q.replace(/^(我[該该要]?|究竟|到底)/,'').replace(/[？?。]$/,'').split(/还是|還是/);
+ const compare=s==='choice'&&options.length===2&&options.every(x=>x.trim()&&x.length<=35);
  const lines=parts.map((p,i)=>{
-   const repeated=seen.has(p.ask);
-   seen.add(p.ask);
-   return repeated||s==='daily'?'':lenses[s][i]+'，'+p.ask+'？';
+   let local=f;
+   if(compare&&i&&f!=='home'){
+    const branch=field(options[i<=2?0:1],'choice');
+    if(branch!=='general')local=branch;
+   }
+   p.field=local;p.last=i===parts.length-1;p.timeline=s==='time';
+   p.scene=scene(p,local);
+   if(compare&&i&&local==='home'&&/留/.test(options[i<=2?0:1])){
+     p.scene=p.scene.replace('適應新城市','重新安排原有生活').replace('試住一段時間','試著改變通勤或居住方式').replace('對當地日常缺少了解','對留下來的前景缺少把握').replace('暫緩搬遷','暫緩長期承諾');
+   }
+   if(local===2||local==='home')p.ask=local===2?'這筆安排會留下多少可動用的餘額':'哪裡能容納你想過的日常';
+   if(s==='choice'&&i){
+    const side=i<=2?0:1, label=compare?'「'+options[side]+'」':side?'B':'A';
+    return i%2?label+'的機會藏在「'+p.scene+'」裡。'+('耗霧岔停'.includes(p.t)?'能及早看清這個問題，就有機會先調整條件。':'可以先用一件小事試試這條路。'):label+'要經得起「'+p.scene+'」的考驗。'+('合明實養'.includes(p.t)?'別把這個有利條件當作理所當然。':'先想好遇到這種情況時的退路。');
+   }
+   if(s==='daily')return '';
+   if(s==='career'&&i===1)return '「'+p.scene+'」這件事上，你能運用的是'+p.name+'帶來的經驗。'+('耗霧停岔'.includes(p.t)?'尤其是提早看出哪裡需要支援。':'');
+   if(s==='inner'&&i===2)return '當你察覺「'+p.scene+'」，可以先留一點時間給自己。';
+   return roleText[s][i]+'「'+p.scene+'」。';
  });
- if(s==='bond'&&q&&(domain(q)===0||former.test(q)||/还[有会].*可能|還[有會].*可能|復合|复合|能在一起|聯絡|联系/.test(q))&&!/还是|還是/.test(q))return bondReading(parts,q);
+ if(s==='bond'&&q&&f===0&&!/还是|還是/.test(q))return bondReading(parts,q);
+ if(compare){
+   const reading=comparePaths(parts,options);
+   return {...reading,lines};
+ }
  const pivot=parts[{time:1,career:0,bond:2,inner:1,choice:0,daily:0}[s]];
  const tone='耗界守'.includes(pivot.t)?1:'行明實合養'.includes(pivot.t)?0:2;
  const answers=intents.filter(([re])=>re.test(q)).slice(0,2).map(row=>row[1+tone]);
  const period=q.match(/(?:最近|近期|今天|明天|今年|明年|本週|本周|下周|下週|這個月|这个月|下[個个]?月|[一二三四五六七八九十\d]+[個个]?月內|[一二三四五六七八九十\d]+[個个]?月内)/)?.[0];
- const options=q.replace(/^(我[該该要]?|究竟|到底)/,'').replace(/[？?。]$/,'').split(/还是|還是/);
- const compare=options.length===2&&options.every(x=>x.trim()&&x.length<=35);
- if(s==='choice'&&compare)return comparePaths(parts,options);
- const intro=answers.length?answers.join(''):(q?'談到「'+q.replace(/[？?。]+$/,'')+'」，':'')+pivot.name+'的「'+pivot.word+'」值得多看一眼。'+['回想最近一次見面，','回到實際分工，','翻開上一次練習，','回想上次相處，','先聽聽身體的反應，','從最近的一件小事想起，'][d]+pivot.ask+'？';
+ const intro=answers.length?answers.join(''):f!=='general'?pivot.name+'把焦點放在「'+pivot.scene+'」。':(q?'談到「'+q.replace(/[？?。]+$/,'')+'」，':'')+pivot.name+'的「'+pivot.word+'」值得多看一眼。'+['回想最近一次見面，','回到實際分工，','翻開上一次練習，','回想上次相處，','先聽聽身體的反應，','從最近的一件小事想起，'][d]+pivot.ask+'？';
  const place=q.match(/回(?:老家)?([一-龥]{2,5}?)(?:发展|發展|工作|定居)/)?.[1];
  const out=[(place?'回到'+place+'後，你希望普通的一週怎麼過？':'')+(period&&answers.length?'把「'+period+'」當作觀察期。':'')+intro];
  if(s==='daily'){
    const entry=meanings.get(pivot.id);
    const meaning=pivot.reverse?entry.down:entry.up;
-   return {lines,summary:[pivot.name+' · '+pivot.word+'\n'+meaning,...answers,q&&!answers.length&&d!==5?pivot.ask+'？':''].filter(Boolean).join('\n\n')};
+   return {lines,summary:[pivot.name+' · '+pivot.word+'\n'+meaning,...answers,f!=='general'?'今天值得留意的一幕：'+pivot.scene+'。':''].filter(Boolean).join('\n\n')};
  }
 
- if(s==='choice'&&answers.length)out.push('決定的起點落在'+pivot.name+'。'+lines[0]);
+ if(s==='choice'&&answers.length)out.push('決定的起點落在'+pivot.name+'，牽涉到「'+pivot.scene+'」。');
  for(const [i,j] of paths[s]){
    const a=parts[i],b=parts[j];
-   const title=s==='choice'?(compare?'「'+options[i===1?0:1]+'」':i===1?'選項 A':'選項 B')+'的機會與代價':spread.slots[i]+'與'+spread.slots[j];
-   out.push(title+'（'+a.name+'、'+b.name+'）\n'+connect(a,b));
+   const title=s==='choice'?(i===1?'選項 A':'選項 B')+'的機會與代價':spread.slots[i]+'與'+spread.slots[j];
+   out.push(title+'（'+a.name+'、'+b.name+'）\n'+weave(a,b));
  }
  if(s==='choice')out.push('若只能承受一種代價，你更能面對 A 的「'+parts[2].word+'」，還是 B 的「'+parts[4].word+'」？');
  
@@ -289,30 +281,33 @@ const routes=[
 function comparePaths(parts,options){
  const [p,a,x,b,y]=parts;
  const context=options.map(opt=>routes.find(r=>r[0].test(opt)));
- const lines=[p.ask+'？'],paragraphs=[
+ const paragraphs=[
  p.id==='m10'&&p.reverse?'命運之輪逆位像是又回到了同一個路口。'+(context[0]&&context[1]?'你更想保住'+context[0][1]+'，還是更想爭取'+context[1][1]+'？':'上一次讓你猶豫的條件，這次真的變了嗎？')+'':'站在這個岔路口，'+p.name+'點出了「'+p.word+'」。'+p.ask+'？'
  ];
  for(let k=0;k<2;k++){
   const [gain,risk]=k?[b,y]:[a,x],name='「'+options[k]+'」',r=context[k];
   const title=name+'（'+gain.name+'、'+risk.name+'）';
   if(!r){
-    lines.push(name+'能帶來什麼？'+gain.ask+'？',name+'的代價要從這裡看，'+risk.ask+'？');
-    paragraphs.push(title+'\n'+connect(gain,risk)+'再想想，'+risk.ask+'？');
+    paragraphs.push(title+'\n'+weave(gain,risk));
     continue;
   }
-  const [,benefit,cost,check]=r;
+  const [,benefit,cost]=r;
   const opportunity=gain.id==='m15'&&!gain.reverse?'惡魔指向一種難以割捨的吸引力。假如從沒為此投入過時間，你今天還會做同樣的決定嗎？':
    gain.id==='Wands5'&&!gain.reverse?'權杖六帶著被肯定的喜悅。有人為這一步喝采，和你真的過得舒心，是兩回事。':
-   '從'+gain.name+'的「'+gain.word+'」來看，'+benefit+'值得仔細衡量。';
+   '從'+gain.name+'的「'+gain.scene+'」來看，'+benefit+'值得仔細衡量。';
   const limit=risk.id==='Pents1'&&risk.reverse?'星幣二逆位裡，兩枚錢幣開始顧此失彼。最容易低估的是'+cost+'。':
     risk.id==='Cups12'&&risk.reverse?'聖杯王后逆位提醒你，外人未必看得見'+cost+'。':
-    '接著出現的'+risk.name+'把「'+risk.word+'」帶進來，尤其要留意'+cost+'。';
-  lines.push(name+'真正吸引你的，會是'+benefit+'嗎？',check);
+    '接著出現的'+risk.name+'把「'+risk.scene+'」帶進來，尤其要留意'+cost+'。';
   paragraphs.push(title+'\n'+opportunity+limit);
  }
  const left=context[0]?.[4]||a.ask,right=context[1]?.[4]||b.ask;
- paragraphs.push('把時間拉到半年後。衡量第一條路，看'+left+'；第二條路，則看'+right+'。'+(context[0]?.[3]||context[1]?.[3]||''));
- return {lines,summary:paragraphs.join('\n\n')};
+ const close=x.t===y.t?'兩條路都繞不開「'+x.word+'」和「'+y.word+'」。差別在於哪一邊有條件處理它。':
+  '耗守停'.includes(x.t)?'第一條路容易低估「'+x.word+'」的代價。先看'+left+'，再決定是否值得繼續投入。':
+  '耗霧岔'.includes(y.t)?'第二條路的變數落在「'+y.word+'」。做決定前，先查清'+right+'。':
+  '把兩種結果放到日常裡比較。走第一條路，看'+left+'。走第二條路，看'+right+'。';
+ const probe=context['耗霧岔'.includes(y.t)?1:0]?.[3]||'';
+ paragraphs.push(close+probe);
+ return {summary:paragraphs.join('\n\n')};
 }
 
 // Read a relationship from four different perspectives. The second position
@@ -356,10 +351,10 @@ function bondReading(parts,q){
  else if(!past&&/分手|離開|离开|放下/.test(q))opening='衡量去留時，值得先看這段關係目前能給你什麼。'+outlook;
  const perspective=me.id==='m8'&&!me.reverse&&other.id==='Pents3'&&other.reverse?
  '力量裡的手輕輕扶著獅子，星幣四逆位的手卻在鬆開。你可能用克制給彼此留餘地，對方的鬆動卻有兩種讀法。若只是卸下防備，往來可能慢慢增加；若是在告別，態度也可以溫和，卻不再延續話題。':
- me.name+'裡的「'+me.word+'」和'+other.name+'的「'+other.word+'」放在一起，'+(me.t===other.t?'兩邊有相似的顧慮，卻不一定期待同一個結果。':'要分開看你願意付出的部分，以及對方實際給出的回應。');
+ me.name+'與'+other.name+'分別落在兩人身上。'+weave(me,other);
  const link=tower&&guide.id==='Pents9'&&!guide.reverse?
  '高塔掀開了舊有的屋頂，星幣十卻讓人看見一家人共處的庭院。這份安穩是需要兩個人重新建立的。'+(past?'如果再走到一起，當初讓你們分開的條件裡，有哪一件如今真的變了？':'把彼此對穩定的理解說清楚，才知道哪些共同的安排值得保留。'):
- dynamic.name+'所指的「'+dynamic.word+'」，需要和'+guide.name+'一起看。'+lines[2];
+ dynamic.name+'和'+guide.name+'一起讀，'+weave(dynamic,guide);
  const note=meanings.get(guide.id);
  const advice=guide.reverse?note.down:note.up;
  const specific=contact?'若已經發出邀請，就把回應的空間留給對方。':feeling?'觀察沒有你提醒時，對方會不會也主動關心你的近況。':past?'一次敘舊可以很溫暖，能否重新相處還要看此後各自做了哪些改變。':'';
@@ -368,5 +363,142 @@ function bondReading(parts,q){
   specific+advice;
  const sections=[opening,perspective,link,end];
  if(!link.includes(guide.name)&&!end.includes(guide.name))sections[2]+=' '+guide.name+'的「'+guide.word+'」提供了另一個角度。';
- return {guideInSummary:end.endsWith(advice),lines:lines.map(l=>sections.some(t=>t.includes(l))?'':l),summary:sections.join('\n\n')};
+ return {guideInSummary:end.endsWith(advice),lines:lines.map((l,i)=>nuances[parts[i].id+(parts[i].reverse?'-':'+')]?.[i]||roleText.bond[i]+'「'+parts[i].scene+'」。'+l),summary:sections.join('\n\n')};
 }
+
+// Per orientation: intimacy, work, money. Each cell describes an observable situation.
+const scenes=`
+輕鬆試著認識彼此|跨出原本的專業圈|用小額預算嘗試新計畫|把一時心動當成承諾|沒看清職責就答應入職|漏算初期開支
+把心意化成一次邀請|讓作品代替自我推銷|靠現有技能增加收入|漂亮話沒有後續|承諾超過交付能力|被包裝過的收益吸引
+讀懂相處中的留白|察覺尚未公開的變動|查閱容易漏看的條款|用猜測解釋沉默|把傳聞當成決策依據|忽略帳目裡的異常
+在日常裡照顧彼此|給創意足夠的成長時間|累積能持續帶來回報的資源|照顧對方卻忽略自己|替所有人收尾|用消費補償疲憊
+把承諾落實為穩定安排|清楚劃分決策權|建立固定儲蓄規則|一方決定兩人的生活|管理過度干涉細節|預算缺乏調整餘地
+討論彼此認同的承諾形式|透過導師掌握行業規則|尋求有資格的專業意見|受困於旁人的婚戀標準|傳統升遷路徑不再合適|照搬別人的理財方式
+為共同價值做選擇|選擇理念相合的夥伴|協調共同開支的優先順序|吸引力掩蓋價值分歧|合作目標彼此衝突|共同帳戶缺乏共識
+兩人朝同一方向行動|集中火力爭取目標職位|為明確目標控制支出|用催促取代協商|同時追逐衝突的目標|進度壓力引發冒進
+溫和表達難以說出口的需要|穩住高壓下的談判|克制衝動購物|為了體諒而壓住委屈|長期硬撐不敢求助|自責後又反覆消費
+獨處後辨認真正的想念|深耕專業再決定去向|獨立盤點財務需要|把疏遠當作自我保護|孤軍奮戰失去回饋|因羞於求助而拖延對帳
+時機改變帶來新的交集|外部變動打開職缺|收入週期出現轉折|反覆回到同一段拉扯|同樣的職場困境再現|低估收入波動
+把雙方的責任說清楚|按成果談待遇|逐筆核對合約與分帳|只有一方被要求道歉|考核標準前後不一|分攤比例有失公平
+暫緩表態以理解對方處境|換個角度評估停滯|延遲購買換取選擇空間|把無限等待當成付出|犧牲休息卻換不到成長|因已投入太多而繼續追加
+結束失效的相處模式|告別已無成長的角色|停止長期失血的開支|留在已經結束的想像裡|害怕放下原有頭銜|捨不得取消過時的支出
+協調不同的親密節奏|整合跨部門的做法|讓現金流配合付款週期|一方不斷遷就另一方|多方需求互相消耗|收支時間錯配
+看清難以割捨的吸引力|辨認高待遇附帶的束縛|看見即時滿足的代價|鬆動依賴和控制|開始擺脫不合理的綁定|逐步停止習慣性透支
+共同的假設受到挑戰|原有職位或計畫需要重估|突發開支考驗緩衝|迴避一場必要的談話|延後處理已知的結構問題|把修繕成本留到以後
+受傷後重新願意相信|找回長期想做的方向|慢慢重建儲備|不敢再對關係抱有期待|因一次受挫否定長期能力|對修復收支失去耐心
+曖昧讓期待和恐懼交纏|職位資訊尚未透明|估算裡藏著未知費用|誤解逐漸露出源頭|傳言開始得到澄清|隱藏費用逐筆浮現
+自在分享平凡的快樂|成果獲得公開肯定|收入和支出都清晰可見|為了顯得幸福而忽略不適|曝光度掩蓋實際困難|過度樂觀看待可用餘額
+認真回應過去留下的問題|重新評估一次回歸機會|從舊帳中找出反覆失誤|舊有內疚使人難以向前|遲遲不回應轉型的契機|逃避檢視過往決定
+關係走完一個完整階段|帶著完整成果進入新平台|達成階段性的儲蓄目標|有些告別還沒說完|最後一項交付仍懸著|結算仍有尾款未清
+一次新鮮的心動|新項目點燃動力|新收入想法萌芽|熱情還沒找到出口|啟動資源遲遲未到|啟動金不足
+討論共同的遠方|比較留任與外派|估算兩條路的成本|想像未來卻怕改變|不敢走出熟悉的職位|規劃缺少備案
+為下一次見面做準備|向外拓展市場|等待前期投入回流|異地安排接連延誤|外部合作進度受阻|回款時間晚於預期
+融入彼此的朋友圈|團隊迎來階段性成果|為安家安排預算|對家的期待不同|團隊缺少歸屬感|共同生活成本超出預期
+磨合中浮現不同需要|良性競爭逼出新想法|多項需求爭奪預算|表面和氣掩蓋分歧|為避免衝突而放棄提案|避談金錢分歧
+願意公開肯定彼此|表現得到上級認可|成果帶來議價空間|過度依賴對方的讚美|功勞沒有被看見|為面子增加支出
+保護關係的私人空間|為自己的方案辯護|守住必要支出|在外界壓力下退讓|長期防守令人疲憊|難以拒絕額外負擔
+消息往來加快|流程進入快速推進期|多筆款項集中到帳|訊息延誤造成錯意|協作節點錯過彼此|轉帳與扣款時間錯開
+受過傷仍願意保留界線|靠經驗守住最後一關|保留應急餘額|過度防備擋住善意|疲憊削弱判斷|警戒過久反而漏看細節
+把維持關係的責任扛在肩上|工作量超出一人負荷|固定支出壓縮生活|開始要求共同承擔|把任務重新分派|卸下一筆長期負擔
+試探性地發出邀請|嘗試陌生領域的任務|探索小額副業|話題開了頭卻難延續|靈感多而收尾少|為新鮮感反覆付費
+熱烈追求帶動進展|主動爭取外部機會|快速調度可用資源|熱度來去太快|衝動離開卻缺乏安排|一時興起超出預算
+保有自己的魅力和生活|靠感染力凝聚團隊|主動為能力定價|比較心侵蝕安全感|過度在意同儕評價|消費跟著別人的標準走
+主動提出共同願景|帶領團隊開拓方向|為長期目標安排資金|只容許一種未來|決策過快忽略執行者|擴張快過現金流
+願意接住新的情感|工作重新帶來滿足|為真正喜歡的事留預算|有感受卻難以表達|情緒枯竭影響投入|靠購物填補空缺
+兩邊都主動靠近|找到互補的合作夥伴|雙方同意分攤方式|付出與回應失衡|夥伴對分工有歧見|金錢約定只有一方遵守
+共同朋友帶來交集|同事互相引薦|共享資源減少負擔|旁人的意見擠進兩人之間|小圈子影響合作|人情往來成為負擔
+對眼前的好意提不起勁|熟悉工作失去吸引力|暫時沒有消費欲望|重新留意身邊的邀請|重新發現被忽略的機會|重新檢視閒置資源
+失落佔據大部分注意力|專注在沒拿到的機會|損失影響下一步判斷|開始接納遺憾|從失敗中找回可用經驗|逐漸恢復收支秩序
+熟悉感喚起舊日溫柔|舊同事帶來新線索|過去的支持再次派上用場|理想化了從前的相處|留戀舊團隊限制發展|童年形成的金錢觀仍在左右選擇
+想像出多種關係走向|職缺太多難以聚焦|被多種收益想像吸引|逐漸分清想像和需要|篩掉不切實際的選項|看清宣傳之外的成本
+離開已無法滋養自己的互動|主動離開缺乏意義的工作|停止為舊目標投入|走了又回頭確認|想離開卻遲遲不行動|難以停止沉沒成本的累積
+享受當下的親密感|成果符合個人期待|有餘裕享受生活|被追求仍感到空虛|達成目標卻沒有滿足感|買到想要的仍不滿足
+兩人想要的家庭生活相近|團隊氣氛帶來歸屬感|家庭共享長期成果|理想家庭形象帶來壓力|表面團結掩蓋不滿|家人對支出的期待不同
+用一點笨拙的方式表達好感|帶著好奇接受新任務|小額嘗試帶來新經驗|害怕被拒絕而拐彎試探|把建議聽成全盤否定|情緒牽動小額消費
+帶著誠意傳達心意|有吸引力的邀約出現|為重要體驗安排花費|浪漫承諾缺少後續|職位描述比實際條件動人|美好願景掩蓋付款條件
+聽懂對方沒說完的情緒|同理心促成協調|照顧家人的實際需要|被對方的情緒牽著走|吸收了太多團隊壓力|替人承擔超出能力的開支
+在情緒起伏時仍能好好談話|穩定處理利益衝突|情緒穩定時再做決定|用冷淡藏起真實感受|情緒左右管理判斷|壓力下做出不一致的決定
+一句真話劃開曖昧|釐清問題的核心|釐清一筆關鍵數字|說出口的話被誤讀|指令模糊導致返工|條款含義不清
+兩人暫時避開敏感決定|兩個方案僵持不下|延後一筆重要支出|不得不面對之前迴避的答案|資訊過多難以下決定|帳單期限打破僵局
+承認一件令人受傷的事|失望的評價刺痛自尊|一筆損失帶來痛感|傷口開始有癒合的空間|慢慢消化挫敗|從損失後重新整理計畫
+暫時拉開距離恢復平靜|留出真正離線的時間|暫緩非必要交易|休息中仍放不下對方|還沒恢復就急著復工|擱置太久需要重新對帳
+爭到輸贏卻失去信任|競爭傷及合作關係|為爭一口氣付出額外代價|願意放下輸贏談和解|開始修復團隊裂痕|重新協商分帳爭議
+帶著未消化的心情前行|逐步轉往較安穩的環境|安排過渡期資金|舊問題跟著兩人回來|換了團隊仍受原問題牽制|過往款項拖慢轉換
+有些期待沒有說出口|保留尚未公開的計畫|帳目存在資訊落差|願意坦白之前的顧慮|被省略的細節浮現|漏記的款項需要補上
+害怕選錯而不敢開口|把限制想得比實際更大|覺得沒有調整空間|開始看見自己仍有選擇|發現可以商量的條件|找到可以降低的固定成本
+在腦中反覆推演最壞結果|下班後仍在擔心失誤|不確定的帳單引起焦慮|願意把不安說出來|開始求助減輕壓力|敢於打開帳單面對數字
+承認一種相處方式走到盡頭|專案或職涯階段告終|原先的資金安排難以維持|結束後逐漸恢復生活|準備從挫折後重新出發|開始重建最低限度的緩衝
+留意訊息裡的細節|主動查證新資訊|逐條比較費率|過度解讀社交動態|未經核實便轉述消息|被零散資訊干擾判斷
+急著把話一次說清楚|快速處理棘手問題|迅速處理即將到期的款項|語氣比本意更傷人|趕工引發疏漏|倉促簽下付款承諾
+清楚說出自己的底線|靠獨立判斷篩選機會|果斷刪減低價值支出|防衛讓表達變得尖銳|批評壓過可行建議|過度苛刻的預算難以執行
+理性討論承諾和界線|依照明確標準做決策|用可驗證的數字評估|把道理變成壓力|權威取代討論|受權威說法影響而忽略數字
+一次具體的見面機會|能落地的新工作機會|一筆可用的起始資源|邀約遲遲沒有定下來|機會缺少必要資源|預期款項尚未落實
+在忙碌裡為彼此調整時間|靈活應對多重任務|協調不同付款日期|時間分配總讓一方落空|多項任務互相拖累|收入和帳單接不上
+一起解決生活小事|不同專長互相補足|共同規劃大筆支出|兩人的分工失去默契|協作缺乏統一標準|出資和責任不對等
+緊握熟悉感尋求安全|重視現有職位的保障|保留現金緩衝|鬆開對關係的掌控|願意讓出熟悉的角色|支出限制開始鬆動
+困難時感到孤單|缺少必要的職場支援|基本開銷帶來壓力|開始接受身邊的幫助|重新接觸支援網絡|逐步補上資金缺口
+付出和接受能夠流動|前輩分享資源|明確安排援助額度|人情債讓人難以拒絕|額外付出得不到對等回報|借貸關係失去平衡
+觀察長期投入有沒有回應|評估累積的成果|檢視長期投入的進度|等得太久開始懷疑|付出與成長不成比例|回報未達預期
+反覆練習更好的相處方式|靠持續練習磨出專長|穩定累積技能收入|把親密變成例行任務|重複勞動缺乏進步|為微小細節付出過多成本
+兩人各自保有完整生活|具備獨當一面的能力|獨立負擔生活開銷|害怕獨處而勉強維持|表面自由實際過勞|外在體面超出收入
+把彼此放入長期生活|累積可傳承的專業資產|家庭資源長期安排|家人期待影響兩人決定|組織的老規矩限制發展|家庭財務責任不清
+認真學習彼此的習慣|踏實準備入門資格|開始記錄日常收支|答應的小事常被忘記|只做準備沒有實作|預算停在紙上
+穩定履行小承諾|持續交出可靠成果|按期累積儲蓄|相處節奏陷入僵化|例行流程阻礙進步|舊預算不再符合現況
+用實際行動照顧彼此|安排可持續的工作節奏|兼顧家庭需要與個人餘裕|照顧責任擠壓個人生活|工作與生活互相侵蝕|為照顧別人耗盡儲備
+共同建立可靠的生活基礎|掌握長期經營的資源|重視穩定的資產管理|用物質條件衡量感情|過度追求控制和地位|把身價等同於自我價值
+`.trim().split('\n').map(row=>row.split('|'));
+if(scenes.length!==78||scenes.some(r=>r.length!==6||r.includes('')))throw Error('Invalid context data');
+const byId=new Map(cards.map((c,i)=>[c.id,scenes[i]]));
+
+const settings={
+ study:'和同伴互相講解|找出失分原因|隔開干擾|著手模擬練習|補強基礎|熬夜消耗專注力|守住基本分|調整讀法|在難題前暫停|檢查練習成果|取捨複習範圍|對考核要求心裡沒底',
+ home:'建立當地人脈|確認落腳條件|保留私人空間|試住一段時間|建立生活支援|通勤壓縮休息|留住熟悉的生活|適應新城市|暫緩搬遷|核算每月結餘|取捨兩地資源|對當地日常缺少了解',
+ social:'互相幫忙|澄清誤會|拒絕勉強的請求|主動開口|給彼此支持|單方面維持來往|維護信任|調整相處距離|讓談話緩一緩|兌現約定|夾在不同期待中|受到轉述影響',
+ self:'尋求陪伴|辨識情緒源頭|保留自己的空間|找回主動感|恢復精力|長期緊繃|保護安全感|告別舊身份|允許自己慢下來|建立日常節奏|在兩個需要間拉扯|對未發生的事不安'
+};
+function field(q,s){
+ if(/搬家|回老家|定居|回[一-龥]{2,5}(發展|发展)|留在.+[还還]是回|移居|[换換]城市/.test(q))return 'home';
+ if(/財|财|存款|[钱錢]|投[资資]|收入|支出|[负負][债債]|理財|预算|預算/.test(q)&&!/薪|工作|跳槽/.test(q))return 2;
+ return [0,1,'study','social','self'][domain(q)]??({bond:0,career:1,inner:'self'}[s]??'general');
+}
+function scene(p,f){
+ if(typeof f==='number')return byId.get(p.id)[f+(p.reverse?3:0)];
+ if(f==='general')return p.word;
+ return settings[f].split('|')['合明界行養耗守變停實岔霧'.indexOf(p.t)]+'（'+p.word+'）';
+}
+const roleText={
+ daily:['今天可以觀察的情境是'],
+ time:['回看起點，值得留意的是','當下最容易感受到的是','沿著這個方向走，可能遇到的情形是'],
+ career:['工作裡浮現的主題是','可運用的經驗與這件事有關','需要預先想好怎麼應對的情形是','下一步可以檢查的具體環節是'],
+ inner:['這份感覺可能和一件事有關','內心的需要，可以從這個畫面辨認','照顧自己，可以從留意這件事開始'],
+ bond:['在你這一側，可能表現為','對方這一側，可從互動中觀察的線索是','放在兩人之間，反覆出現的可能是','作決定前，值得留意的一幕是'],
+ choice:['兩條路共同牽涉到','第一條路提供的切入點是','第一條路要估量的代價與此有關','第二條路值得探索的是','第二條路的考驗可能來自']
+};
+function weave(a,b){
+ const left=a.scene,right=b.scene;
+ if(a.field===b.field&&(b.field===2||b.field===1)){
+   const check=(b.field===2?moneyChecks:workChecks)[b.t];
+   if(b.timeline&&b.last)return '順著目前的情況，接下來值得留意「'+right+'」。'+check;
+   const lead=a.t===b.t?'「'+left+'」和「'+right+'」值得放在同一個決定裡衡量。':
+     b.reverse?'「'+left+'」可能會碰上另一個變數，'+right+'。':
+     a.reverse?'經歷「'+left+'」後，新的重點是「'+right+'」。':
+     '從「'+left+'」走到「'+right+'」，要看現有條件能否支撐下一步。';
+   return lead+(b.last?check:'');
+ }
+ const detail=!a.reverse&&!b.reverse&&(duos[a.id+' '+b.id]||duos[b.id+' '+a.id]);
+ if(detail)return detail;
+ const join=bridges[a.t+b.t]||bridges[b.t+a.t];
+ if(a.t===b.t)return '「'+left+'」和「'+right+'」可能是同一件事的兩面。'+(a.reverse!==b.reverse?'一張正位、一張逆位，提醒你分辨心裡的意願和實際能做到的程度。':'回想最近一次出現這種情況時，哪個細節先發生。');
+ if(a.reverse&& !b.reverse)return '從「'+left+'」到「'+right+'」，中間的轉折在於'+b.ask+'。';
+ if(!a.reverse&&b.reverse)return '即使出現「'+left+'」，也要把「'+right+'」考慮進去。'+(join||'後者會改變你對前一件事的判斷。');
+ if(join)return '「'+left+'」和「'+right+'」放在一起看，'+join;
+ if(a.reverse)return '「'+left+'」可能和「'+right+'」互相影響。先找出其中一件自己能改變的小事。';
+ return '「'+left+'」是起點。要看它會不會走向「'+right+'」，可以觀察'+b.ask+'。';
+}
+
+const moneyChecks={
+ 合:'若牽涉共同支出，先約定誰付款、何時結清。',明:'把已入帳和仍在等的款項分開列。',界:'先劃出不能挪用的生活費。',行:'先算出第一筆實際要付的金額。',養:'確認這筆支出往後是否每月都會出現。',耗:'小額但頻繁的支出，加總一個月再看。',守:'保留一筆隨時能用的餘額，別把它也算進消費預算。',變:'若臨時多出一筆開銷，先確認哪一筆非必要支出可以延期。',停:'把下一筆收入和最近的繳款日放到同一張表上。',實:'以實際入帳的金額重新核算結餘。',岔:'把兩個方案的固定成本換算成相同月份再比較。',霧:'找出試算裡最樂觀的假設，看看落空時還差多少。'
+};
+const workChecks={
+ 合:'下次討論分工時，確認誰能提供資源、誰負責驗收。',明:'拿一個已完成的案例，和主管核對評價標準。',界:'接新任務前，確認哪項舊任務可以同時卸下。',行:'選一件本週能交出初稿的事，先拿到回饋。',養:'找一個願意帶你做完整專案的人。',耗:'盤點上週最耗時卻沒有成果的環節。',守:'列出換了平台後仍能帶走的技能和人脈。',變:'把職稱拿掉，再看每天真正要做的工作。',停:'確認下一個決定由誰做、何時能再跟進。',實:'比較兩份工作時，看看一年後各自能留下什麼作品或資歷。',岔:'先把成長、收入和工時排出順序。',霧:'找一位真正做過這個職位的人，問問最忙的一週怎麼過。'
+};

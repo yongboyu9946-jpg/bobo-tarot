@@ -1,7 +1,7 @@
 import * as THREE from './assets/vendor/three.module.js';
-import {cards,spreads,shuffleDeck,topic,interpret} from './deck.js?v=2.2.2';
-import {celestialLayout,fanIndex,phoneFan,spreadLayout} from './layout.js?v=2.2.2';
-import {dailyCard,saveReading,readings,setAudio,chime} from './ritual.js?v=2.2.2';
+import {cards,spreads,shuffleDeck,topic,interpret} from './deck.js?v=2.3.0';
+import {celestialLayout,fanIndex,phoneFan,spreadLayout} from './layout.js?v=2.3.0';
+import {dailyCard,saveReading,readings,setAudio,chime} from './ritual.js?v=2.3.0';
 const $=id=>document.getElementById(id), q=$('question');let spread=spreads[1],deck=[],selected=[],stage='setup',sceneReady=false,sound=false,ctx=null,gesture=false,gestureStarting=false,stream=null,detector=null,gestureModelPromise=null,gestureRAF=0,hover=null,world,camera,renderer,deckGroup,slotGroup,ghostGroup,stars,backTex,edge,slotMeshes=[],deckMeshes=[],W=10,H=8,raf=0,gestureToken=0;
 let ready=false,shuffleToken=0,retiring=false,compact=false,focusIndex=null;
 const ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), loader=new THREE.TextureLoader(),textures=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

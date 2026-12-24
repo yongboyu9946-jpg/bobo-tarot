@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080813"><title>BOBO的塔羅指引</title><link rel="stylesheet" href="style.css?v=2.2.2"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080813"><title>BOBO的塔羅指引</title><link rel="stylesheet" href="style.css?v=2.3.0"></head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
 <header><a class="brand" href="./"><span class="sigil">✦</span><span>BOBO <small>塔羅指引</small></span></a><nav><button id="dailyBtn" class="quiet">今日之牌</button><button id="historyBtn" class="quiet">占卜紀錄</button><button id="libraryBtn" class="quiet">塔羅圖鑑</button><button id="soundBtn" class="quiet" aria-pressed="false">音效：關</button><button id="music" class="quiet" aria-pressed="true">音樂：開</button></nav></header>
 <main>
 <section id="setup" class="layout">
-<div class="intro"><p class="overline">星辰儀式 · 2.2.2</p><h1>BOBO的塔羅指引<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
+<div class="intro"><p class="overline">星辰儀式 · 2.3.0</p><h1>BOBO的塔羅指引<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
 <label for="question">你想探索什麼？</label><textarea id="question" maxlength="240" rows="3" placeholder="此刻，我最想了解的是……（可留空）"></textarea>
 <div id="recommend" class="hint" aria-live="polite"></div>
 <div class="row-heading"><h2>選擇牌陣</h2><span class="micro">完整 78 張韋特牌組</span></div><div id="spreadChoices" class="spread-grid"></div>
@@ -31,6 +31,6 @@
 <dialog id="daily"><div class="modal-head"><h2>今日之牌</h2><button class="quiet close">關閉 ×</button></div><div id="dailyBody"></div></dialog>
 <dialog id="poster"><div class="modal-head"><h2>分享牌陣</h2><button class="quiet close">關閉 ×</button></div><p class="hint" id="posterHint"></p><div style="display:flex;gap:12px;margin-bottom:14px"><button class="quiet" id="sendPoster">分享圖片</button><button class="quiet" id="downloadPoster">下載圖片</button></div><img id="posterImage" style="display:block;width:100%;max-width:540px;margin:auto;user-select:auto;-webkit-touch-callout:default" alt="本次占卜分享圖"></dialog>
 <dialog id="history"><div class="modal-head"><h2>占卜紀錄</h2><button class="quiet close">關閉 ×</button></div><p class="hint">紀錄僅儲存在此瀏覽器，最多保留最近 100 次。</p><div id="historyBody"></div></dialog>
-<script src="starfield.js?v=2.2.2"></script>
-<script type="module" src="app.js?v=2.2.2"></script>
+<script src="starfield.js?v=2.3.0"></script>
+<script type="module" src="app.js?v=2.3.0"></script>
 </body></html>
