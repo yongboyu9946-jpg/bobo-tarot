@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080813"><title>BOBO的塔羅指引</title><link rel="stylesheet" href="style.css?v=2.2.0"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080813"><title>BOBO的塔羅指引</title><link rel="stylesheet" href="style.css?v=2.2.1"></head>
 <body>
 <canvas id="starfield" aria-hidden="true"></canvas>
 <header><a class="brand" href="./"><span class="sigil">✦</span><span>BOBO <small>塔羅指引</small></span></a><nav><button id="dailyBtn" class="quiet">今日之牌</button><button id="historyBtn" class="quiet">占卜紀錄</button><button id="libraryBtn" class="quiet">塔羅圖鑑</button><button id="soundBtn" class="quiet" aria-pressed="false">音效：關</button><button id="music" class="quiet" aria-pressed="true">音樂：開</button></nav></header>
 <main>
 <section id="setup" class="layout">
-<div class="intro"><p class="overline">星辰儀式 · 2.2.0</p><h1>BOBO的塔羅指引<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
+<div class="intro"><p class="overline">星辰儀式 · 2.2.1</p><h1>BOBO的塔羅指引<span>在星光之中，聽見自己。</span></h1><p class="subtitle">將此刻的疑問交予星辰，讓古老的塔羅映照內心。</p>
 <label for="question">你想探索什麼？</label><textarea id="question" maxlength="240" rows="3" placeholder="此刻，我最想了解的是……（可留空）"></textarea>
 <div id="recommend" class="hint" aria-live="polite"></div>
 <div class="row-heading"><h2>選擇牌陣</h2><span class="micro">完整 78 張韋特牌組</span></div><div id="spreadChoices" class="spread-grid"></div>
@@ -26,10 +26,11 @@
 <footer>BOBO 塔羅指引 <span>·</span> <a href="https://www.eso.org/public/images/eso0932a/">銀河影像 © ESO/S. Brunier</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <button id="creditsBtn" class="quiet">來源與隱私</button></footer>
 <dialog id="catalog"><div class="modal-head"><div><p class="overline">完整 78 張牌</p><h2>塔羅圖鑑</h2></div><button class="quiet close">關閉 ×</button></div><div class="filters"><input id="search" placeholder="搜尋牌名或關鍵字"><select id="filter"><option value="all">全部</option><option value="major">大阿卡納</option><option value="Wands">權杖</option><option value="Cups">聖杯</option><option value="Swords">寶劍</option><option value="Pents">星幣</option></select></div><div id="catalogGrid"></div></dialog>
 <dialog id="detail"><div class="modal-head"><h2 id="detailName"></h2><button class="quiet close">關閉 ×</button></div><div id="detailBody"></div></dialog>
-<dialog id="credits"><div class="modal-head"><h2>來源與隱私</h2><button class="quiet close">關閉 ×</button></div><p>銀河全景取自 ESO/S. Brunier，經縮放、轉檔及畫面調色。原創背景音樂由 OpenAI Sound 生成。</p><p>經典 Rider–Waite–Smith 牌組（1909），Pamela Colman Smith 繪製。圖像來自 Wikimedia Commons 的公版掃描，經 mixvlad/TarotCards 提供的 1086×1862 版本轉換為 WebP。<a href="assets/asset-manifest.json">逐張來源與授權紀錄</a>。</p><p>相機由你主動授權；手部關鍵點辨識在瀏覽器內運行，不上傳影片、不錄製。關閉手勢即停止相機。問題與紀錄僅保存在此瀏覽器，最多保留最近 100 次；匯出按鈕僅下載本機 JSON。</p><p>本版使用本地傳統牌義及規則化情境提示，不冒充即時 AI 解讀。</p></dialog>
+<dialog id="credits"><div class="modal-head"><h2>來源與隱私</h2><button class="quiet close">關閉 ×</button></div><p>銀河全景取自 ESO/S. Brunier，經縮放、轉檔及畫面調色。原創背景音樂由 OpenAI Sound 生成。</p><p>經典 Rider–Waite–Smith 牌組（1909），Pamela Colman Smith 繪製。圖像來自 Wikimedia Commons 的公版掃描，經 mixvlad/TarotCards 提供的 1086×1862 版本轉換為 WebP。<a href="assets/asset-manifest.json">逐張來源與授權紀錄</a>。</p><p>相機由你主動授權；手部關鍵點辨識在瀏覽器內運行，不上傳影片、不錄製。關閉手勢即停止相機。問題與紀錄僅保存在此瀏覽器，最多保留最近 100 次；分享圖在本機生成，含原問題與解讀，分享前請確認內容。</p><p>本版使用本地傳統牌義及規則化情境提示，不冒充即時 AI 解讀。</p></dialog>
 <dialog id="ritual" class="ritual-dialog"><div class="breath-orb" aria-hidden="true"><span>✦</span></div><h2>靜心片刻</h2><p id="breathText" aria-live="polite">慢慢吸氣，默念你的問題。</p><button id="skipRitual" class="quiet">略過，開始抽牌</button></dialog>
 <dialog id="daily"><div class="modal-head"><h2>今日之牌</h2><button class="quiet close">關閉 ×</button></div><div id="dailyBody"></div></dialog>
+<dialog id="poster"><div class="modal-head"><h2>分享牌陣</h2><button class="quiet close">關閉 ×</button></div><p class="hint" id="posterHint"></p><div style="display:flex;gap:12px;margin-bottom:14px"><button class="quiet" id="sendPoster">分享圖片</button><button class="quiet" id="downloadPoster">下載圖片</button></div><img id="posterImage" style="display:block;width:100%;max-width:540px;margin:auto;user-select:auto;-webkit-touch-callout:default" alt="本次占卜分享圖"></dialog>
 <dialog id="history"><div class="modal-head"><h2>占卜紀錄</h2><button class="quiet close">關閉 ×</button></div><p class="hint">紀錄僅儲存在此瀏覽器，最多保留最近 100 次。</p><div id="historyBody"></div></dialog>
-<script src="starfield.js?v=2.2.0"></script>
-<script type="module" src="app.js?v=2.2.0"></script>
+<script src="starfield.js?v=2.2.1"></script>
+<script type="module" src="app.js?v=2.2.1"></script>
 </body></html>

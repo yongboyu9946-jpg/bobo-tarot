@@ -65,3 +65,12 @@ test('same hand responds to questions, position, orientation and card changes',(
  assert.notEqual(read(''),read('',draw('m0','m1','m2','m3')));
  assert.match(synthesize(spreads[3],draw('m1','m2','m3','m4','m5'),'留在上海还是回武汉发展？'),/「留在上海」.*[\s\S]*「回武汉发展」/);
 });
+test('a fixed five-card draw changes both options with the question',()=>{
+ const h=draw('m10','m15','Pents1','Wands5','Cups12');
+ h.forEach((v,i)=>v.reverse=i%2===0);
+ const readings=['留在上海还是回武汉','留在原公司还是跳槽','复合还是放下','考研还是工作'].map(q=>synthesize(spreads[3],h,q).split('\n\n'));
+ for(const i of [1,2])assert.equal(new Set(readings.map(r=>r[i].split('\n')[1])).size,4);
+ assert.match(readings[0][1],/房租/);
+ assert.match(readings[3][1],/學費/);
+ assert.match(readings[3][2],/下班/);
+});

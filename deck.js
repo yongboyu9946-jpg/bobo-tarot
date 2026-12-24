@@ -233,7 +233,7 @@ function connect(a,b){
  return bridges[key]||bridges[back]||follow[b.t];
 }
 export function interpret(spread,drawn,question=''){
- const q=question.trim(),s=spread.id;
+ const q=question.replace(/\s+/g,' ').trim(),s=spread.id;
  const d=domain(q)??({career:1,bond:0,inner:4}[s]??5);
  const parts=drawn.map(({card:c,reverse:r})=>{
    const m=meanings.get(c.id),t=m.threads[+!!r];
@@ -246,6 +246,7 @@ export function interpret(spread,drawn,question=''){
  const period=q.match(/(?:最近|近期|今天|明天|今年|明年|本週|本周|下周|下週|這個月|这个月|下[個个]?月|[一二三四五六七八九十\d]+[個个]?月內|[一二三四五六七八九十\d]+[個个]?月内)/)?.[0];
  const options=q.replace(/^(我[該该要]?|究竟|到底)/,'').replace(/[？?。]$/,'').split(/还是|還是/);
  const compare=options.length===2&&options.every(x=>x.trim()&&x.length<=35);
+ if(s==='choice'&&compare)return comparePaths(parts,options);
  const intro=answers.length?answers.join(''):(q?'談到「'+q.replace(/[？?。]+$/,'')+'」，':'')+pivot.name+'的「'+pivot.word+'」值得多看一眼。'+['回想最近一次見面，','回到實際分工，','翻開上一次練習，','回想上次相處，','先聽聽身體的反應，','從最近的一件小事想起，'][d]+pivot.ask+'？';
  const place=q.match(/回(?:老家)?([一-龥]{2,5}?)(?:发展|發展|工作|定居)/)?.[1];
  const out=[(place?'回到'+place+'後，你希望普通的一週怎麼過？':'')+(period&&answers.length?'把「'+period+'」當作觀察期。':'')+intro];
@@ -262,3 +263,43 @@ export function interpret(spread,drawn,question=''){
  return {lines,summary:out.join('\n\n')};
 }
 export function synthesize(...args){return interpret(...args).summary}
+
+// Each option gets its own context, even when the two choices span different domains.
+const routes=[
+ [/考研|考博|讀研|读研|留學|留学|上學|上学|深造/,'學歷能打開的職位','學費和少賺的收入','找三份理想職缺，看看其中幾份真的需要這個學位。','畢業後想做的事是否更近了'],
+ [/跳槽|換工作|换工作|新公司|新工作|轉職|转职/,'新職位給你的發揮空間','試用期的磨合與額外工時','問未來主管，上個人在這個位置最常遇到什麼困難。','新團隊能否給你相應的支持'],
+ [/公司|在職|在职|原[岗崗]|現職|现职/,'已經累積的信任和談判籌碼','沒有跟著職責調整的待遇','試著談一次調薪或分工，看看熟悉的人脈有沒有轉成實際支持。','半年後職責和回報是否相稱'],
+ [/工作|就業|就业|上班|入職|入职/,'靠實戰累積的履歷和收入','下班後所剩的學習精力','問一位入行兩年的前輩，第一份工作讓他有了哪些新選擇。','能不能持續累積可轉移的技能'],
+ [/復合|复合|挽回|在一起|繼續交往|继续交往/,'兩人之間仍有的吸引力','修補關係時單方面的付出','回想上次爭執結束後，兩個人各自改變了什麼。','彼此能否一起修復舊問題'],
+ [/放下|分手|分開|分开|斷聯|断联|離婚|离婚/,'把生活重心拿回來的自由','獨處時反覆湧來的想念','想想下一個沒有對方的週末，你想把時間留給誰。','獨處時能否安頓自己的感受'],
+ [/^回|搬回|返[鄉乡]/,'熟悉的生活圈能給你的支持','與親友重新磨合的情緒成本','把回去度假和長住分開想，尤其是當家人對你的安排另有期待時。','回去後能否保有自己的生活節奏'],
+ [/留在|繼續留|继续留|定居|搬去|搬到|移居|^去/,'這座城市的發展機會','房租、通勤和維持社交的支出','扣掉房租和通勤，再看看每週有幾晚能留給自己。','日常開銷和自由時間能否平衡']
+];
+function comparePaths(parts,options){
+ const [p,a,x,b,y]=parts;
+ const context=options.map(opt=>routes.find(r=>r[0].test(opt)));
+ const lines=[p.ask+'？'],paragraphs=[
+ p.id==='m10'&&p.reverse?'命運之輪逆位像是又回到了同一個路口。'+(context[0]&&context[1]?'你更想保住'+context[0][1]+'，還是更想爭取'+context[1][1]+'？':'上一次讓你猶豫的條件，這次真的變了嗎？')+'':'站在這個岔路口，'+p.name+'點出了「'+p.word+'」。'+p.ask+'？'
+ ];
+ for(let k=0;k<2;k++){
+  const [gain,risk]=k?[b,y]:[a,x],name='「'+options[k]+'」',r=context[k];
+  const title=name+'（'+gain.name+'、'+risk.name+'）';
+  if(!r){
+    lines.push(name+'能帶來什麼？'+gain.ask+'？',name+'的代價要從這裡看，'+risk.ask+'？');
+    paragraphs.push(title+'\n'+connect(gain,risk)+'再想想，'+risk.ask+'？');
+    continue;
+  }
+  const [,benefit,cost,check]=r;
+  const opportunity=gain.id==='m15'&&!gain.reverse?'惡魔指向一種難以割捨的吸引力。假如從沒為此投入過時間，你今天還會做同樣的決定嗎？':
+   gain.id==='Wands5'&&!gain.reverse?'權杖六帶著被肯定的喜悅。有人為這一步喝采，和你真的過得舒心，是兩回事。':
+   '從'+gain.name+'的「'+gain.word+'」來看，'+benefit+'值得仔細衡量。';
+  const limit=risk.id==='Pents1'&&risk.reverse?'星幣二逆位裡，兩枚錢幣開始顧此失彼。最容易低估的是'+cost+'。':
+    risk.id==='Cups12'&&risk.reverse?'聖杯王后逆位提醒你，外人未必看得見'+cost+'。':
+    '接著出現的'+risk.name+'把「'+risk.word+'」帶進來，尤其要留意'+cost+'。';
+  lines.push(name+'真正吸引你的，會是'+benefit+'嗎？',check);
+  paragraphs.push(title+'\n'+opportunity+limit);
+ }
+ const left=context[0]?.[4]||a.ask,right=context[1]?.[4]||b.ask;
+ paragraphs.push('把時間拉到半年後。衡量第一條路，看'+left+'；第二條路，則看'+right+'。'+(context[0]?.[3]||context[1]?.[3]||''));
+ return {lines,summary:paragraphs.join('\n\n')};
+}

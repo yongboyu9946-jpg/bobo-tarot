@@ -1,7 +1,7 @@
 import * as THREE from './assets/vendor/three.module.js';
-import {cards,spreads,shuffleDeck,topic,interpret} from './deck.js?v=2.2.0';
-import {celestialLayout,fanIndex,phoneFan,spreadLayout} from './layout.js?v=2.2.0';
-import {dailyCard,saveReading,readings,setAudio,chime} from './ritual.js?v=2.2.0';
+import {cards,spreads,shuffleDeck,topic,interpret} from './deck.js?v=2.2.1';
+import {celestialLayout,fanIndex,phoneFan,spreadLayout} from './layout.js?v=2.2.1';
+import {dailyCard,saveReading,readings,setAudio,chime} from './ritual.js?v=2.2.1';
 const $=id=>document.getElementById(id), q=$('question');let spread=spreads[1],deck=[],selected=[],stage='setup',sceneReady=false,sound=false,ctx=null,gesture=false,gestureStarting=false,stream=null,detector=null,gestureModelPromise=null,gestureRAF=0,hover=null,world,camera,renderer,deckGroup,slotGroup,ghostGroup,stars,backTex,edge,slotMeshes=[],deckMeshes=[],W=10,H=8,raf=0,gestureToken=0;
 let ready=false,shuffleToken=0,retiring=false,compact=false,focusIndex=null;
 const ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), loader=new THREE.TextureLoader(),textures=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -150,7 +150,6 @@ $('world').addEventListener('pointercancel',e=>{if(pointer?.id===e.pointerId){po
 $('world').addEventListener('pointerleave',()=>{if(!pointer)clearFocus()});
 $('shuffle').onclick=()=>{if(selected.length){$('sceneHint').textContent='已選牌：請先返回開始新一輪';return}shuffleRitual()};
 $('revealAll').onclick=()=>{let i=selected.findIndex(x=>!x.revealed);if(i>=0)reveal(i)};$('begin').onclick=beginRitual;$('backBtn').onclick=()=>{started=false;syncMusic();stopGesture();shuffleToken++;ready=false;document.body.classList.remove('in-reading');stage='setup';$('reading').hidden=true;$('setup').hidden=false;window.scrollTo(0,0)};$('again').onclick=$('backBtn').onclick;
-$('save').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({date:new Date().toISOString(),question:q.value,spread:spread.name,cards:selected.map(d=>({name:d.card.name,orientation:d.reverse?'逆位':'正位'})),reflection:$('summary').textContent},null,2)],{type:'application/json'}));a.href=u;a.download='bobo-tarot-reading.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 function renderCatalog(){let s=$('filter').value,k=$('search').value.toLowerCase().trim();$('catalogGrid').replaceChildren(...cards.filter(c=>(s==='all'||c.suit===s)&&(!k||[c.name,c.english,c.up,c.down].some(v=>v.toLowerCase().includes(k)))).map(c=>{let b=document.createElement('button');b.className='catalog-card';let i=document.createElement('img');i.loading='lazy';i.src='assets/cards/'+c.image;i.alt=c.name;b.append(i,c.name);b.onclick=()=>showDetails(c);return b}))}
 $('libraryBtn').onclick=()=>{renderCatalog();$('catalog').showModal()};$('filter').onchange=renderCatalog;$('search').oninput=renderCatalog;$('creditsBtn').onclick=()=>$('credits').showModal();document.querySelectorAll('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 function gestureButton(label,loading=false){$('gestureBtn').textContent=label;$('gestureBtn').classList.toggle('gesture-loading',loading)}
@@ -261,4 +260,81 @@ $('historyBtn').onclick=()=>{
     const reflection=document.createElement('p');reflection.textContent=record.reflection;article.append(date,heading,question,row,reflection);body.append(article);
   }
   $('history').showModal();
+};
+const siteQR=["00000000000000000000000000000000000000000", "00000000000000000000000000000000000000000", "00000000000000000000000000000000000000000", "00000000000000000000000000000000000000000", "00001111111010110001111000010011111110000", "00001000001001101000010100101010000010000", "00001011101001110101100011100010111010000", "00001011101010111010011110111010111010000", "00001011101011011110011111010010111010000", "00001000001011010100111101100010000010000", "00001111111010101010101010101011111110000", "00000000000011011011110001001000000000000", "00001000101111010000010111111111110010000", "00001110000001010111100011110100011100000", "00001011011010110001110000011110010100000", "00001111110100111011011111001110000100000", "00000010011000110110001110001110110100000", "00000110000010011100100101010101010000000", "00000000011000010000110101110111001100000", "00000010010111010000010111000111110000000", "00000000011110110011110001101010100100000", "00000010000001101101111011110000011100000", "00001001101010000101001000010111010100000", "00000011110011000011100010101101000010000", "00000100001001101011100100110010110000000", "00001110110000100010001110010001010100000", "00000010101111001011001011011010001100000", "00000001110010100101111001010100000010000", "00001100011001000100011101001111100000000", "00000000000011110101101010101000101100000", "00001111111010000111010011101010110000000", "00001000001001011110011001001000100010000", "00001011101011101100001010001111110110000", "00001011101001110110110101110011101100000", "00001011101001101000101101101011111000000", "00001000001001101000010111011100000000000", "00001111111011000111010001011110000010000", "00000000000000000000000000000000000000000", "00000000000000000000000000000000000000000", "00000000000000000000000000000000000000000", "00000000000000000000000000000000000000000"];
+// Precomputed QR for https://yongboyu9946-jpg.github.io/bobo-tarot/ only.
+async function makePoster(question,spreadName,hand,summary){
+ const load=async src=>{const i=new Image();i.src=src;await i.decode();return i};
+ const [sky,...faces]=await Promise.all([load('assets/art/milky-way.webp'),...hand.map(x=>load('assets/cards/'+x.card.image))]);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const font=size=>size+'px "Songti TC","Noto Serif CJK TC",serif';
+ const wrap=(value,size)=>{
+  ctx.font=font(size);
+  return value.split('\n').flatMap(p=>{
+   let rows=[],line='';
+   for(const ch of p){
+    if(ctx.measureText(line+ch).width>924&&!/[。？！、，」）]/.test(ch)){rows.push(line);line=''}
+    line+=ch;
+   }
+   return rows.concat(line)
+  })
+ };
+ const title=wrap(question.replace(/\s+/g,' ').trim()||'此刻的指引',46),body=wrap(summary.replace(/\n{3,}/g,'\n\n'),34);
+ const start=628+title.length*68;
+ canvas.width=1080;canvas.height=Math.max(1600,start+body.reduce((v,t)=>v+(t?55:24),0)+380);
+ const H=canvas.height;
+ ctx.fillStyle='#090a19';ctx.fillRect(0,0,1080,H);
+ ctx.drawImage(sky,0,0,1080,780);
+ const g=ctx.createLinearGradient(0,0,0,780);
+ g.addColorStop(0,'#08091bb0');g.addColorStop(.45,'#08091b42');g.addColorStop(1,'#090a19');
+ ctx.fillStyle=g;ctx.fillRect(0,0,1080,781);
+ for(let i=0;i<360;i++){ctx.fillStyle=i%5?'#fff9e738':'#fff9e79c';ctx.beginPath();ctx.arc(Math.random()*1080,Math.random()*H,Math.random()*2,0,7);ctx.fill()}
+ const gold='#edce90',ink='#fff6e5';
+ function write(str,x,y,size,color=ink,align='center'){
+  ctx.textAlign=align;ctx.fillStyle=color;ctx.font=font(size);ctx.fillText(str,x,y)
+ }
+ ctx.strokeStyle='#e3c4877a';ctx.lineWidth=2;ctx.strokeRect(28,28,1024,H-56);
+ write('✦   B O B O   T A R O T   ✦',540,99,28,gold);
+ write('BOBO的塔羅指引',540,176,56);
+ write(spreadName+'   ·   '+new Date().toLocaleDateString('zh-TW'),540,232,28,gold);
+ const step=Math.min(218,948/hand.length);
+ hand.forEach(({card,reverse},i)=>{
+  const x=540+(i-(hand.length-1)/2)*step;
+  ctx.save();ctx.translate(x,414);if(reverse)ctx.rotate(Math.PI);
+  ctx.drawImage(faces[i],-82,-140,164,280);ctx.restore();
+  write(card.name+(reverse?' 逆':' 正'),x,596,25)
+ });
+ let y=680;
+ for(const t of title){write(t,76,y,46,gold,'left');y+=68}
+ y+=12;
+ for(const t of body){write(t,76,y,34,ink,'left');y+=t?55:24}
+ ctx.fillStyle='#edce9066';ctx.fillRect(76,H-288,928,2);
+ write('掃碼，抽一組自己的牌',76,H-172,37,gold,'left');
+ write('僅供自我探索   ·   星空影像 ESO / S. Brunier',76,H-105,23,ink,'left');
+ const scale=5,n=siteQR.length*scale;
+ ctx.fillStyle='white';ctx.fillRect(1004-n,H-261,n,n);ctx.fillStyle='#090a19';
+ siteQR.forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='1')ctx.fillRect(1004-n+i*scale,H-261+j*scale,scale,scale)}));
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'))
+}
+$('save').onclick=async()=>{
+ const modal=$('poster'),hint=$('posterHint'),preview=$('posterImage'),send=$('sendPoster'),download=$('downloadPoster');
+ if($('save').disabled)return;
+ $('save').disabled=true;
+ hint.textContent='正在製作分享圖…';preview.hidden=send.hidden=download.hidden=true;
+ modal.showModal();modal.scrollTop=0;
+ try{
+  const blob=await makePoster(q.value,spread.name,selected,$('summary').textContent);
+  if(!modal.open)return;
+  const url=URL.createObjectURL(blob);
+  preview.src=url;preview.hidden=download.hidden=false;
+  hint.textContent='圖中含有你的問題與解讀。可長按圖片儲存，二維碼只連到首頁。';
+  download.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='BOBO-Tarot.png';document.body.append(a);a.click();a.remove()};
+  modal.onclose=()=>{URL.revokeObjectURL(url);preview.removeAttribute('src');send.onclick=download.onclick=null};
+  const data={files:[new File([blob],'BOBO-Tarot.png',{type:'image/png'})]};
+  if(navigator.canShare?.(data)&&navigator.share){
+   send.hidden=false;
+   send.onclick=async()=>{try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')hint.textContent='請長按圖片儲存，或下載後分享。'}}
+  }
+ }catch(e){hint.textContent='圖片製作失敗，請關閉後重試。';console.error(e)}
+ finally{$('save').disabled=false}
 };
