@@ -41,3 +41,27 @@ test('portrait and landscape reveal cards plus captions fit without overlap',()=
     }
   }
 });
+import {interpret} from './deck.js';
+const draw=(...ids)=>ids.map(id=>({card:cards.find(c=>c.id===id),reverse:false}));
+test('156 distinct meanings, every spread and orientation',()=>{
+ assert.equal(new Set(cards.flatMap(c=>[c.upText,c.downText])).size,156);
+ for(const s of spreads)for(let n=0;n<78;n++)for(const reverse of [true,false]){
+  const r=interpret(s,s.slots.map((_,i)=>({card:cards[(n+i)%78],reverse})),n%2?'':'一場展覽');
+  assert.equal(r.lines.length,s.slots.length);
+  assert(!/undefined|null|NaN/.test([r.summary,...r.lines].join('')));
+ }
+});
+test('same hand responds to questions, position, orientation and card changes',()=>{
+ const read=(q,hand=draw('Cups5','Swords1','m9','m6'))=>synthesize(spreads[2],hand,q);
+ assert.match(read('他还喜欢我吗'),/心意|好感|喜歡/);
+ assert.match(read('還能復合嗎'),/復合/);
+ assert.match(read('最近会回老家武汉发展吗'),/武汉/);
+ assert.match(read('最近会换工作吗'),/換工作|離職/);
+ assert.match(read(''),/蒙住雙眼/);
+ const hand=draw('Cups5','Swords1','m9','m6');
+ hand[0].reverse=true;
+ assert.doesNotMatch(read('',hand),/蒙住雙眼/);
+ assert.notEqual(read('',hand),read('',hand.reverse()));
+ assert.notEqual(read(''),read('',draw('m0','m1','m2','m3')));
+ assert.match(synthesize(spreads[3],draw('m1','m2','m3','m4','m5'),'留在上海还是回武汉发展？'),/「留在上海」.*[\s\S]*「回武汉发展」/);
+});

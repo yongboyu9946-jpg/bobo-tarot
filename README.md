@@ -1,4 +1,4 @@
-# BOBO TAROT 2.1.4 — BOBO的塔羅指引
+# BOBO TAROT 2.2.0 — BOBO的塔羅指引
 
 獨立靜態塔羅應用；不依賴 Vercel 或後端。採用 Three.js 卡牌幾何體、完整 RWS 公版牌面、本機 MediaPipe 手部追蹤、六種獨立牌陣與正逆位傳統牌義。新增動態星雲、原創紙牌滑動與翻牌音效、可略過的靜心儀式、今日之牌及本機占卜紀錄。非 AI 生成本版解讀，不保證預測未來。
 
@@ -16,3 +16,6 @@
 牌面：1909 年 Rider–Waite–Smith Tarot，Pamela Colman Smith，Wikimedia Commons 公版 Geldard 掃描；由 mixvlad/TarotCards 提供 1086×1862 JPG 版本，轉換為相同分辨率 WebP。見 assets/asset-manifest.json 逐張來源。牌背採用原創 Canvas 星芒圖案。銀河全景 ESO/S. Brunier (https://www.eso.org/public/images/eso0932a/) CC BY 4.0，縮放轉檔及調色。夜間配樂由 OpenAI Sound 生成，經交叉淡化處理。
 Three.js r165 (MIT)；MediaPipe Tasks Vision 0.10.21 (Apache-2.0)，Hand Landmarker float16 模型來自 Google 官方模型分發。第三方許可見 assets/vendor。
 不使用獨立服務端，不公開 API 密鑰，不需要任何賬號。
+
+## 2.2 本機解讀
+78 張牌各自附有圖像線索與正逆位解讀。依提問、牌位與相鄰或對照牌的主題組合文字。常見問法使用簡繁關鍵字辨識，未識別時回到牌陣及牌義。無外部模型或 API 費用。
