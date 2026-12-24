@@ -1,10 +1,10 @@
-# BOBO TAROT 2.1.2 — 星辰儀式
+# BOBO TAROT 2.1.3 — 星辰儀式
 
-獨立靜態塔羅應用；不依賴 Vercel 或後端。採用 Three.js 卡牌幾何體、完整 RWS 公版牌面、本機 MediaPipe 手部追蹤、六種獨立牌陣與正逆位傳統牌義。新增動態星雲、原有本機環境音、可略過的靜心儀式、今日之牌及本機占卜紀錄。非 AI 生成本版解讀，不保證預測未來。
+獨立靜態塔羅應用；不依賴 Vercel 或後端。採用 Three.js 卡牌幾何體、完整 RWS 公版牌面、本機 MediaPipe 手部追蹤、六種獨立牌陣與正逆位傳統牌義。新增動態星雲、原創紙牌滑動與翻牌音效、可略過的靜心儀式、今日之牌及本機占卜紀錄。非 AI 生成本版解讀，不保證預測未來。
 
 ## 使用
 若從源碼倉庫克隆而非完整包，請先執行 pip install Pillow==12.0.0 和 python fetch-assets.py。啟動任意靜態 HTTP 服務：`python3 -m http.server 8080`，訪問 localhost:8080。
-選擇牌陣、選擇卡牌後逐張揭示。洗牌後同時展開 78 張牌，桌面三排、手機六排；位置固定，無分頁。開啟手勢使用相機，食指定位、拇指和食指捏合選牌及翻牌（停留後捏合，放開再選下一張）。手勢需要 HTTPS 或 localhost；不上傳相機畫面。滑鼠和觸屏可獨立完成流程。
+選擇牌陣、選擇卡牌後逐張揭示。洗牌後同時展開 78 張牌，桌面及手機皆為單排弧形魚眼牌陣；移動指標或滑動觸屏時局部展開，點擊或捏合才抽牌，無分頁。開啟手勢使用相機，食指定位、拇指和食指捏合選牌及翻牌（停留後捏合，放開再選下一張）。手勢需要 HTTPS 或 localhost；不上傳相機畫面。滑鼠和觸屏可獨立完成流程。
 
 ## GitHub Pages
 將項目源碼（含 assets/asset-manifest.json 和 .github）推送至獨立 GitHub 公開倉庫的 main 分支。Settings → Pages → Build and deployment → Source → GitHub Actions。運行 Verify and deploy BOBO Tarot 工作流；部署地址由實際 Actions 輸出確認。工作流會下載固定版本的公版牌庫與本地運行時資源並部署完整自包含站點。如果已經下載全部二進制資產，也可以使用 Deploy from a branch / main / root。使用相對路徑，兼容項目子路徑。

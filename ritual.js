@@ -1,4 +1,4 @@
-import {cards} from './deck.js?v=2.1.2';
+import {cards} from './deck.js?v=2.1.3';
 
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
@@ -13,31 +13,20 @@ export function dailyCard(date=new Date()){
 export function saveReading(record){return write('bobo.readings.v1',[record,...read('bobo.readings.v1',[])].slice(0,100))}
 export const readings=()=>read('bobo.readings.v1',[]);
 
-// Original synthesized ambient soundscape, entirely local; no media download.
-let audio,master,ambient=[],active=false;
+// Recorded, generated cardstock effects. No continuously synthesized tones.
+let active=false,clips={};
 export async function setAudio(on){
   active=on;
-  if(!on){if(master&&audio)master.gain.setTargetAtTime(0,audio.currentTime,.25);return}
-  try{
-    audio??=new (window.AudioContext||window.webkitAudioContext)();
-    await audio.resume();
-    if(!master){
-      master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
-      for(const [frequency,volume] of [[55,.13],[82.407,.07],[110,.045],[164.814,.035],[220,.018],[329.63,.012]]){
-        const osc=audio.createOscillator(),gain=audio.createGain(),lfo=audio.createOscillator(),depth=audio.createGain();
-        osc.type='sine';osc.frequency.value=frequency;gain.gain.value=volume;lfo.frequency.value=.043+frequency/14000;depth.gain.value=volume*.45;
-        lfo.connect(depth).connect(gain.gain);osc.connect(gain).connect(master);osc.start();lfo.start();ambient.push(osc,lfo);
-      }
-    }
-    master.gain.setTargetAtTime(active?.22:0,audio.currentTime,.45);
-  }catch{}
-}
-export function chime(freq=370){
-  if(!active||!audio||!master)return;
-  const now=audio.currentTime;
-  for(const [ratio,volume] of [[1,.085],[1.5,.035],[2,.02]]){
-    const osc=audio.createOscillator(),gain=audio.createGain();osc.frequency.value=freq*ratio;
-    gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.025);gain.gain.exponentialRampToValueAtTime(.001,now+.65);
-    osc.connect(gain).connect(master);osc.start();osc.stop(now+.7);
+  if(typeof Audio==='undefined')return;
+  if(!on){Object.values(clips).forEach(a=>{a.pause();a.currentTime=0});return}
+  for(const [key,file] of Object.entries({shuffle:'paper',draw:'paper',flip:'flip'})){
+    clips[key]??=new Audio(new URL('./assets/audio/'+file+'.mp3',import.meta.url));
+    clips[key].preload='auto';clips[key].volume=key==='flip'?.65:.82;
+    clips[key].playbackRate=key==='shuffle'?.85:1;
   }
+}
+export function chime(effect='draw'){
+  if(!active)return;
+  const clip=clips[effect];if(!clip)return;
+  try{clip.currentTime=0;clip.play().catch(()=>{})}catch{}
 }

@@ -1,1 +1,1 @@
-{"name":"bobo-tarot","version":"2.1.2","type":"module","private":true,"scripts":{"test":"node --test test.mjs","start":"python3 -m http.server 8080","dev":"node preview-server.mjs"}}
+{"name":"bobo-tarot","version":"2.1.3","type":"module","private":true,"scripts":{"test":"node --test test.mjs","start":"python3 -m http.server 8080","dev":"node preview-server.mjs"}}

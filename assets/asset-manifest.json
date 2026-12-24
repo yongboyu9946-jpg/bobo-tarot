@@ -1073,5 +1073,17 @@
       "source": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
       "local_path": "assets/vendor/hand_landmarker.task"
     }
+  ],
+  "audio": [
+    {
+      "local_path": "assets/audio/paper.mp3",
+      "source": "OpenAI Sound — generated original cardstock sliding effect",
+      "usage": "shuffle and draw"
+    },
+    {
+      "local_path": "assets/audio/flip.mp3",
+      "source": "OpenAI Sound — generated original cardstock flip effect",
+      "usage": "reveal"
+    }
   ]
 }
