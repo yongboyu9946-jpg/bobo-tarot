@@ -70,9 +70,10 @@ test('a fixed five-card draw changes both options with the question',()=>{
  h.forEach((v,i)=>v.reverse=i%2===0);
  const readings=['留在上海还是回武汉','留在原公司还是跳槽','复合还是放下','考研还是工作'].map(q=>synthesize(spreads[3],h,q).split('\n\n'));
  for(const i of [1,2])assert.equal(new Set(readings.map(r=>r[i].split('\n')[1])).size,4);
- assert.match(readings[0][1],/房租/);
- assert.match(readings[3][1],/學費/);
- assert.match(readings[3][2],/下班/);
+ assert.match(readings[0][1],/留下來/);
+ assert.match(readings[3][1],/深造/);
+ assert.match(readings[3][2],/新的角色/);
+ assert.doesNotMatch(JSON.stringify(readings),/房租|學費|下班|主管|履歷/);
 });
 test('former relationship: distinct roles, no invented dispute, advice changes the ending',()=>{
  const h=draw('m8','Pents3','m16','Pents9');h[1].reverse=true;
@@ -98,7 +99,7 @@ test('all 468 authored daily contexts are distinct',()=>{
  const cells=new Set();
  for(const card of cards)for(const reverse of [true,false])for(const question of ['感情','工作','財運']){
   const result=interpret(spreads[0],[{card,reverse}],question);
-  const value=result.summary.split('今天值得留意的一幕：')[1];
+  const value=result.summary.match(/若今天有一刻讓你想到「(.+?)」/)?.[1];
   assert(value&&!value.includes('undefined'));cells.add(value)
  }
  assert.equal(cells.size,468)
@@ -119,7 +120,7 @@ test('same cards vary by domain, slot, direction and neighbour',()=>{
  const read=q=>interpret(spreads[1],h,q);
  const money=read('財運');
  assert.match(money.summary,/支出限制開始鬆動/);
- assert.equal(money.summary.split('臨時多出').length,2);
+ assert.doesNotMatch(money.summary,/臨時多出|帳單|繳款日/);
  assert.match(read('工作').summary,/願意讓出熟悉的角色/);
  assert.match(read('感情').summary,/鬆開對關係的掌控/);
  h[1].reverse=false;
@@ -128,4 +129,12 @@ test('same cards vary by domain, slot, direction and neighbour',()=>{
  h[2]=draw('m17')[0];
  assert.notEqual(orig.summary.split('\n\n').at(-1),read('工作').summary.split('\n\n').at(-1));
  h.reverse();assert.notEqual(orig.lines[0],read('工作').lines[2]);
+});
+test('silent questions retain a distinct voice for every spread',()=>{
+ const h=draw('m8','Pents3','m16','Pents9','Cups5');h[1].reverse=true;
+ const voices=spreads.map(s=>interpret(s,h.slice(0,s.slots.length),'').summary);
+ const signals=[/今天/,/往後|接下來|眼前/,/對方|兩個人/,/第一條路.*[\s\S]*第二條路/,/工作|經驗/,/願望|自己/];
+ voices.forEach((v,i)=>assert.match(v,signals[i]));
+ assert.equal(new Set(voices).size,6);
+ assert.doesNotMatch(voices.join(''),/履歷|約會|爭執|回覆|前任|復合|房租|學費|行事曆|繳款/);
 });
