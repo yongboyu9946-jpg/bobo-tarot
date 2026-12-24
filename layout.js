@@ -22,7 +22,7 @@ export function celestialLayout(width,height,compact=false,focus=null){
     const t=x/half,d=active?Math.abs(index-focus):99;
     const lift=active?Math.exp(-Math.pow(d/2.5,2)):0;
     return {index,x,y:-height*.105-t*t*Math.min(height*.115,1.25)+lift*scale*.22,
-      z:active?1.1*Math.exp(-d/3)+index*.002:(1-Math.abs(t))*.4+index*.002,
+      z:(77-Math.abs(index-(active?focus:38.5)))*.135+index*.0002-5,
       rotation:-t*.48*(1-lift*.75),scale:scale*(1+lift*.12)};
   });
 }
