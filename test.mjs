@@ -21,3 +21,23 @@ test('fish-eye is a stable ordered single arc; all focus lanes fit',()=>{
     }
   }
 });
+import {phoneFan,spreadLayout} from './layout.js';
+test('mobile arc reaches every card, including both endpoints',()=>{
+  const ids=cards.map((_,i)=>i);
+  for(const f of ids){
+    const fan=phoneFan(8,13,ids,f,f);
+    assert.equal(fan[f].x,0);
+    assert(fan.every((p,i)=>!i||p.x>fan[i-1].x));
+    assert(fan.filter(p=>Math.abs(p.x)<4).length<=13);
+  }
+});
+test('portrait and landscape reveal cards plus captions fit without overlap',()=>{
+  for(const w of [4.8,6.4,8,13,19,28])for(const n of [1,3,4,5]){
+    const h=w<12?13:10,{s,pts}=spreadLayout(w,h,n,n===5);
+    for(const [i,[x,y]] of pts.entries()){
+      assert(Math.abs(x)+s*.51<w/2);
+      assert(Math.abs(y)+s*.857+h*.06<h/2);
+      for(const [a,b] of pts.slice(0,i))assert(Math.abs(a-x)>1.05*s||Math.abs(b-y)>1.714*s+h*.06)
+    }
+  }
+});
